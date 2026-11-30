@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diagnostiquerSante, resumerErreurs } from "./sante";
+import { composerErreur, diagnostiquerSante, erreurClaudeTransitoire, resumerErreurClaude, resumerErreurs } from "./sante";
 
 const maintenant = new Date("2026-11-18T12:00:00Z");
 
@@ -37,5 +37,47 @@ describe("resumerErreurs", () => {
 
   it("borne la longueur", () => {
     expect(resumerErreurs(["x".repeat(500)])?.length).toBe(300);
+  });
+});
+
+describe("erreurs de Claude", () => {
+  it("nomme clairement une clé refusée, avec quoi faire", () => {
+    const erreur = Object.assign(new Error('401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}'), { status: 401 });
+    expect(resumerErreurClaude(erreur)).toContain("la clé est refusée");
+    expect(resumerErreurClaude(new Error("invalid x-api-key"))).toContain("ANTHROPIC_API_KEY");
+  });
+
+  it("nomme un crédit épuisé et tronque le reste", () => {
+    expect(resumerErreurClaude(new Error("Your credit balance is too low"))).toContain("crédit");
+    expect(resumerErreurClaude(new Error("x".repeat(500))).length).toBe(120);
+  });
+
+  it("distingue une saturation passagère d'une vraie panne", () => {
+    expect(erreurClaudeTransitoire(Object.assign(new Error("overloaded"), { status: 529 }))).toBe(true);
+    expect(erreurClaudeTransitoire(new Error("rate limit"))).toBe(true);
+    expect(erreurClaudeTransitoire(Object.assign(new Error("invalid x-api-key"), { status: 401 }))).toBe(false);
+  });
+});
+
+describe("composerErreur", () => {
+  const ancienne = "Lecture des mails par Claude : la clé est refusée";
+
+  it("enregistre l'échec de Claude à côté des problèmes de boîte mail", () => {
+    expect(composerErreur("boîte injoignable", { etat: "echec", message: "la clé est refusée" }, null)).toBe(
+      "boîte injoignable ; Lecture des mails par Claude : la clé est refusée",
+    );
+  });
+
+  it("garde l'alerte Claude quand aucun mail n'a été lu à ce passage", () => {
+    expect(composerErreur(null, { etat: "non_tente" }, ancienne)).toBe(ancienne);
+  });
+
+  it("efface l'alerte dès que Claude a refonctionné", () => {
+    expect(composerErreur(null, { etat: "ok" }, ancienne)).toBeNull();
+  });
+
+  it("n'invente rien quand tout va bien", () => {
+    expect(composerErreur(null, { etat: "non_tente" }, null)).toBeNull();
+    expect(composerErreur(null, { etat: "non_tente" }, "boîte injoignable")).toBeNull();
   });
 });

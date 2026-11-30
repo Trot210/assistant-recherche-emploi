@@ -23,6 +23,8 @@ describe("estMailTemporaire", () => {
       "Your verification code is 123456",
       "Code de connexion",
       "Your one-time code",
+      "Votre mot de passe à usage unique",
+      "Your one-time password",
     ]) {
       expect(estMailTemporaire({ expediteur: "noreply@exemple.example", sujet }), sujet).toBe(true);
     }

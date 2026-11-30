@@ -6,7 +6,7 @@ import { analyserCourrier, rangerCourrierAnalyse } from "@/lib/prospection/servi
 import { dossierDisponible, rangerCourrierAutomatique } from "@/lib/mail/dossier";
 import { decomposerParis } from "@/lib/prospection/planification";
 import { executerEnvoisDus } from "@/lib/prospection/programmations";
-import { enregistrerPassage, resumerErreurs } from "@/lib/prospection/sante";
+import { enregistrerPassage, erreurClaudeTransitoire, resumerErreurClaude, resumerErreurs, type EtatClaude } from "@/lib/prospection/sante";
 
 // Chaque envoi peut prendre quelques secondes (CV à lire, connexion au serveur de messagerie).
 export const maxDuration = 60;
@@ -49,6 +49,8 @@ export async function POST(request: Request) {
     let rangement: { alertes: number; temporaires: number; recruteurs: number; lettres: number } | null = null;
     // Problèmes de ce passage, pour le signaler (récapitulatif du matin, bandeau du site) au lieu de les taire.
     const problemes: string[] = [];
+    // État de Claude à ce passage : non sollicité (aucun mail à lire), en échec ou bon.
+    let etatClaude: EtatClaude = { etat: "non_tente" };
     if (dossierDisponible() && Number(decomposerParis(new Date()).heure.split(":")[1]) % 10 === 5) {
       // Alertes emploi, mails temporaires et lettres d'information vont dans leurs dossiers (sans Claude, quelques secondes).
       try {
@@ -68,7 +70,11 @@ export async function POST(request: Request) {
         const claudeDisponible = usage ? !plafondAtteint(usage) : true;
         const r = await Promise.race([
           (async () => {
-            await analyserCourrier(supabase, userId, { jours: 3, max: 5, claudeDisponible });
+            const analyse = await analyserCourrier(supabase, userId, { jours: 3, max: 5, claudeDisponible });
+            // Une clé refusée ou un crédit épuisé ne doivent pas rester invisibles : on les enregistre.
+            const graves = analyse.erreursClaude.filter((e) => !erreurClaudeTransitoire(e));
+            if (graves.length > 0) etatClaude = { etat: "echec", message: resumerErreurClaude(graves[0]) };
+            else if (analyse.tentatives > 0 && analyse.erreursClaude.length === 0) etatClaude = { etat: "ok" };
             return rangerCourrierAnalyse(supabase, userId, { apercu: false });
           })(),
           new Promise<null>((resolve) => setTimeout(() => resolve(null), 30_000)),
@@ -80,7 +86,7 @@ export async function POST(request: Request) {
         console.error("Tri des mails de candidature impossible:", e);
         problemes.push(`tri des candidatures impossible (${e instanceof Error ? e.message : "erreur inconnue"})`);
       }
-      await enregistrerPassage(supabase, userId, resumerErreurs(problemes));
+      await enregistrerPassage(supabase, userId, resumerErreurs(problemes), etatClaude);
     }
     return NextResponse.json({ ...bilan, classement, courrier, rangement });
   } catch (e) {

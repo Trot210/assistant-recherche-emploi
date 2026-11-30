@@ -12,7 +12,7 @@ export type CategorieAutomatique = "alerte" | "temporaire" | "recruteur" | "lett
 // absent (c'est souvent l'étape qui finalise une candidature) et les alertes de sécurité de comptes ne sont pas
 // concernées.
 const SUJET_TEMPORAIRE =
-  /(r[ée]initialisation|r[ée]initialiser|r[ée]cup[ée]ration|reset|changement).{0,30}(mot de passe|password)|(mot de passe|password).{0,20}(oubli[ée]|reset|r[ée]initialis)|(your|votre|le|ton)?\s*(verification|v[ée]rification|login|connexion|security|s[ée]curit[ée]|one-time|[àa] usage unique).{0,12}code|\bcode (de |d['’])?(v[ée]rification|connexion|confirmation|s[ée]curit[ée]|acc[èe]s)\b|\b(otp|2fa)\b/i;
+  /(r[ée]initialisation|r[ée]initialiser|r[ée]cup[ée]ration|reset|changement).{0,30}(mot de passe|password)|(mot de passe|password).{0,20}(oubli[ée]|reset|r[ée]initialis)|(your|votre|le|ton)?\s*(verification|v[ée]rification|login|connexion|security|s[ée]curit[ée]|one-time|[àa] usage unique).{0,12}code|\bcode (de |d['’])?(v[ée]rification|connexion|confirmation|s[ée]curit[ée]|acc[èe]s)\b|(mot de passe|password)\s+(\u00e0 usage unique|a usage unique|temporaire)|one[- ]time (password|passcode)|\b(otp|2fa)\b/i;
 
 // Un mail de ce type n'est jamais rangé comme « temporaire » s'il parle d'une candidature : il reste au tri des candidatures.
 const SUJET_CANDIDATURE_OU_TRANSACTION =

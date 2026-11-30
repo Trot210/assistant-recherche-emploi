@@ -25,6 +25,10 @@ export interface BilanAnalyse {
   lignes: LigneCourrier[];
   // Mails de candidature repérés mais pas encore lus (limite par passage ou plafond Claude).
   restants: number;
+  // Lectures par Claude tentées pendant ce passage, et les erreurs rencontrées (clé refusée, crédit épuisé…) :
+  // sans cela, une panne de Claude resterait invisible, les mails attendant simplement d'être retentés.
+  tentatives: number;
+  erreursClaude: unknown[];
 }
 
 async function envoisConnus(supabase: SupabaseClient<Database>, userId: string): Promise<EnvoiConnu[]> {
@@ -49,7 +53,7 @@ export async function analyserCourrier(
   userId: string,
   options: { jours: number; max: number; claudeDisponible: boolean; avecProspection?: boolean },
 ): Promise<BilanAnalyse> {
-  if (!options.claudeDisponible) return { lignes: [], restants: 0 };
+  if (!options.claudeDisponible) return { lignes: [], restants: 0, tentatives: 0, erreursClaude: [] };
 
   const { data: connus, error: erreurMemoire } = await supabase.from("courrier_candidatures").select("message_id").eq("user_id", userId);
   // Sans la table, chaque lecture serait payée pour rien : on s'arrête avant d'appeler Claude.
@@ -73,11 +77,12 @@ export async function analyserCourrier(
     lus = lus.concat(lecture.lus);
     restants += lecture.restants;
   }
-  if (lus.length === 0) return { lignes: [], restants };
+  if (lus.length === 0) return { lignes: [], restants, tentatives: 0, erreursClaude: [] };
 
   const envois = await envoisConnus(supabase, userId);
   const lignes: LigneCourrier[] = [];
   const aMemoriser: Database["public"]["Tables"]["courrier_candidatures"]["Insert"][] = [];
+  const erreursClaude: unknown[] = [];
 
   const traiter = async (c: CourrierLu) => {
     try {
@@ -104,6 +109,7 @@ export async function analyserCourrier(
     } catch (e) {
       // Un message qui n'a pas pu être lu est simplement retenté au passage suivant.
       console.error("Lecture d'un mail de candidature impossible:", e);
+      erreursClaude.push(e);
       restants += 1;
     }
   };
@@ -118,7 +124,7 @@ export async function analyserCourrier(
     }
     if (error) console.error("Mémorisation des mails de candidature impossible:", error.message);
   }
-  return { lignes, restants };
+  return { lignes, restants, tentatives: lus.length, erreursClaude };
 }
 
 export interface BilanRangement {
