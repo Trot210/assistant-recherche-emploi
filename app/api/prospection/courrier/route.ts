@@ -26,6 +26,8 @@ export async function POST(request: Request) {
 
   const corps = await request.json().catch(() => null);
   const action = corps?.action === "ranger" ? "ranger" : "analyser";
+  // Retri des mails d'avant le 3 novembre 2026 : fenêtre d'un an au lieu de 120 jours.
+  const anciens = corps?.anciens === true;
 
   try {
     if (action === "ranger") {
@@ -39,7 +41,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Plafond mensuel Claude atteint : relève-le dans les réglages pour lire les mails.", code: "plafond_claude" }, { status: 402 });
     }
 
-    const analyse = await analyserCourrier(supabase, user.id, { jours: 120, max: MAX_LECTURES, claudeDisponible, avecProspection: true });
+    const analyse = await analyserCourrier(supabase, user.id, { jours: anciens ? 365 : 120, max: MAX_LECTURES, claudeDisponible, avecProspection: true, anciens });
     const rangement = await rangerCourrierAnalyse(supabase, user.id, { apercu: true });
     return NextResponse.json({ action, ...analyse, aRanger: rangement.aRanger });
   } catch (e) {

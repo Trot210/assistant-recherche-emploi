@@ -170,6 +170,9 @@ export default function Automatisation() {
     }
   }
 
+  // Retri des mails d'avant le 3 novembre 2026 : ils sont rangés mais jamais nettoyés.
+  const [courrierAnciens, setCourrierAnciens] = useState(false);
+
   async function trierCourrier(action: "analyser" | "ranger") {
     setCourrierEnCours(true);
     setErreurCourrier(null);
@@ -177,7 +180,7 @@ export default function Automatisation() {
       const res = await fetch("/api/prospection/courrier", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, anciens: courrierAnciens }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Erreur");
@@ -269,10 +272,14 @@ export default function Automatisation() {
       <div style={{ marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--line)" }}>
         <h3 style={{ marginBottom: 6 }}>Mails de candidature : « En attente réponse » et « Refus »</h3>
         <p className="prospection-meta" style={{ marginBottom: 8 }}>
-          Le site lit les mails de candidature reçus à partir du 3 novembre 2026 (les plus anciens ne sont pas touchés), jusqu&apos;à 25 par clic, environ 0,5 centime chacun. Un accusé de
+          Le site lit les mails de candidature reçus à partir du 3 novembre 2026 (les plus anciens seulement si tu coches la case ci-dessous), jusqu&apos;à 25 par clic, environ 0,5 centime chacun. Un accusé de
           réception va dans « En attente réponse », un refus va dans « Refus » ; une invitation à un entretien va dans « Entretiens », avec une étoile. Un mail qui te demande
           quelque chose (finaliser une candidature, envoyer un document) reste en boîte de réception et apparaît dans « À faire dans mes mails ». Tu vois d&apos;abord ce qui a été lu, puis tu choisis de ranger. Rien n&apos;est supprimé.
         </p>
+        <label className="prospection-meta" style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 8 }}>
+          <input type="checkbox" checked={courrierAnciens} onChange={(e) => setCourrierAnciens(e.target.checked)} disabled={courrierEnCours} />
+          Lire aussi les mails d&apos;avant le 3 novembre : ils sont rangés de la même façon et restent dans leurs dossiers (jamais mis à la corbeille).
+        </label>
         <div className="prospection-actions">
           <button className="action-btn" onClick={() => trierCourrier("analyser")} disabled={courrierEnCours}>
             {courrierEnCours ? "Lecture en cours..." : courrier ? "Lire la suite" : "Lire mes mails de candidature"}
@@ -309,7 +316,8 @@ export default function Automatisation() {
         <p className="prospection-meta" style={{ marginBottom: 8 }}>
           Un mail reçu il y a plus de 30 jours (2 jours pour « Mails temporaires » : mots de passe et codes) est mis à la corbeille de ta boîte mail, une fois par jour : tu peux l&apos;y récupérer, et ce site
           n&apos;efface rien définitivement ni ne vide la corbeille (Gmail l&apos;efface lui-même après 30 jours de plus). Un mail aussi rangé dans
-          « Prospection » est seulement retiré du dossier et reste dans « Prospection ». Le délai part de la date de réception du mail.
+          « Prospection » est seulement retiré du dossier et reste dans « Prospection ». Le délai part de la date de réception du mail. Les mails reçus avant
+          le 3 novembre 2026 restent toujours dans « Refus » et « En attente réponse ».
         </p>
         <label className="prospection-meta" style={{ display: "block" }}>
           <input

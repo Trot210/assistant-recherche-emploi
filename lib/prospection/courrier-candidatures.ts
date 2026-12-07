@@ -93,9 +93,14 @@ export function courrierARanger(
 // l'existant et laisse le site s'occuper des nouveaux mails.
 export const TRI_DEPUIS = "2026-11-03";
 
-// Début de la fenêtre de lecture : `jours` jours en arrière, sans jamais remonter avant TRI_DEPUIS.
-export function debutDuTri(jours: number, maintenant = new Date()): Date {
-  const limite = new Date(`${TRI_DEPUIS}T00:00:00+01:00`);
+// Retri à la demande des mails plus anciens (décision de l'utilisateur le 7 décembre 2026) : ils sont lus et rangés
+// comme les autres, mais le nettoyage des dossiers ne les met jamais à la corbeille (voir lib/prospection/nettoyage.ts).
+export const RETRI_DEPUIS = "2026-01-01";
+
+// Début de la fenêtre de lecture : `jours` jours en arrière, sans jamais remonter avant TRI_DEPUIS (ou avant
+// RETRI_DEPUIS quand on relit les anciens mails).
+export function debutDuTri(jours: number, maintenant = new Date(), anciens = false): Date {
+  const limite = new Date(`${anciens ? RETRI_DEPUIS : TRI_DEPUIS}T00:00:00+01:00`);
   const fenetre = new Date(maintenant.getTime() - jours * 86_400_000);
   return fenetre.getTime() > limite.getTime() ? fenetre : limite;
 }

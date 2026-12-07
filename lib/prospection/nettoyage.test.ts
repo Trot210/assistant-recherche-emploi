@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { actionDeNettoyage, dateLimiteNettoyage, JOURS_AVANT_NETTOYAGE } from "./nettoyage";
+import { actionDeNettoyage, critereNettoyage, dateLimiteNettoyage, JOURS_AVANT_NETTOYAGE, plancherNettoyage } from "./nettoyage";
+import { TRI_DEPUIS } from "./courrier-candidatures";
+
+describe("critereNettoyage", () => {
+  const limite = new Date("2026-11-07T10:00:00Z");
+
+  it("garde les mails reçus avant le début du tri quand le dossier a un plancher", () => {
+    const plancher = plancherNettoyage();
+    expect(plancher.getTime()).toBe(new Date(`${TRI_DEPUIS}T00:00:00+01:00`).getTime());
+    expect(critereNettoyage(limite, plancher)).toEqual({ before: limite, since: plancher });
+  });
+
+  it("n'ajoute aucun plancher aux autres dossiers", () => {
+    expect(critereNettoyage(limite, null)).toEqual({ before: limite });
+  });
+});
 
 describe("dateLimiteNettoyage", () => {
   it("recule de 30 jours", () => {

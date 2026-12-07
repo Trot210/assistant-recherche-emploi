@@ -49,12 +49,16 @@ const SUJET_PROPOSITION =
 const SUJET_REPONSE_OU_CANDIDATURE =
   /candidature|application|postul|entretien|interview|int[ée]r[êe]t|interest|merci|thank|suite [àa]|^(re|tr|fwd?)\s*:|r[ée]ponse|nous avons bien re[cç]u|facture|invoice/i;
 const EXPEDITEUR_RECRUTEMENT = /@[^@\s>]*(recrut|recruit|talent|staffing|headhunt|chasseur|sourcing|int[ée]rim|cabinet)/i;
+// Un recruteur qui te contacte écrit depuis une vraie adresse : une adresse « no-reply » est un envoi automatique
+// (alerte d'une page carrières, par exemple), jamais une proposition personnelle.
+const EXPEDITEUR_AUTOMATIQUE = /(^|[<\s"'])(no-?reply|do-?not-?reply|ne-?pas-?r[ée]pondre)[^@\s]*@/i;
 
 export function estMailRecruteur(params: { expediteur: string; sujet: string }): boolean {
   return (
     SUJET_PROPOSITION.test(params.sujet) &&
     !SUJET_REPONSE_OU_CANDIDATURE.test(params.sujet.trim()) &&
-    EXPEDITEUR_RECRUTEMENT.test(params.expediteur)
+    EXPEDITEUR_RECRUTEMENT.test(params.expediteur) &&
+    !EXPEDITEUR_AUTOMATIQUE.test(params.expediteur)
   );
 }
 

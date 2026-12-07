@@ -3,7 +3,7 @@ import { NOM_DOSSIER } from "@/lib/mail/dossier";
 import { trouverDossierAlertes } from "@/lib/prospection/alertes-emploi";
 import { trouverDossier } from "@/lib/prospection/courrier-candidatures";
 import { JOURS_MAILS_TEMPORAIRES, trouverDossierLettres, trouverDossierTemporaires } from "@/lib/prospection/courrier-automatique";
-import { actionDeNettoyage, dateLimiteNettoyage, type ActionNettoyage } from "@/lib/prospection/nettoyage";
+import { actionDeNettoyage, critereNettoyage, dateLimiteNettoyage, plancherNettoyage, type ActionNettoyage } from "@/lib/prospection/nettoyage";
 import { normaliserIdMessage } from "@/lib/prospection/reponses";
 
 // Nettoyage des dossiers « Refus », « En attente réponse », « Alertes emploi », « Lettres d'information » (30 jours) et « Mails temporaires » (2 jours)
@@ -58,20 +58,22 @@ export async function nettoyerDossiers(options: { jours: number; apercu: boolean
 
     let restant = MAX_PAR_PASSAGE;
     // Durée avant la corbeille : 30 jours, sauf les mails temporaires (mots de passe, codes) : 2 jours.
-    const dossiers: { libelle: string; chemin: string | null; jours: number }[] = [
-      { libelle: "En attente réponse", chemin: trouverDossier(boites, "attente"), jours: options.jours },
-      { libelle: "Refus", chemin: trouverDossier(boites, "refus"), jours: options.jours },
-      { libelle: "Alertes emploi", chemin: trouverDossierAlertes(boites), jours: options.jours },
-      { libelle: "Lettres d'information", chemin: trouverDossierLettres(boites), jours: options.jours },
-      { libelle: "Mails temporaires", chemin: trouverDossierTemporaires(boites), jours: JOURS_MAILS_TEMPORAIRES },
+    // Plancher : les mails de candidature reçus avant le début du tri automatique restent dans leur dossier.
+    const plancher = plancherNettoyage();
+    const dossiers: { libelle: string; chemin: string | null; jours: number; plancher: Date | null }[] = [
+      { libelle: "En attente réponse", chemin: trouverDossier(boites, "attente"), jours: options.jours, plancher },
+      { libelle: "Refus", chemin: trouverDossier(boites, "refus"), jours: options.jours, plancher },
+      { libelle: "Alertes emploi", chemin: trouverDossierAlertes(boites), jours: options.jours, plancher: null },
+      { libelle: "Lettres d'information", chemin: trouverDossierLettres(boites), jours: options.jours, plancher: null },
+      { libelle: "Mails temporaires", chemin: trouverDossierTemporaires(boites), jours: JOURS_MAILS_TEMPORAIRES, plancher: null },
     ];
-    for (const { libelle, chemin, jours } of dossiers) {
+    for (const { libelle, chemin, jours, plancher: depuis } of dossiers) {
       if (!chemin || restant <= 0) continue;
       const limite = dateLimiteNettoyage(new Date(), jours);
 
       const verrou = await client.getMailboxLock(chemin, { readOnly: options.apercu });
       try {
-        const uids = (await client.search({ before: limite }, { uid: true })) || [];
+        const uids = (await client.search(critereNettoyage(limite, depuis), { uid: true })) || [];
         if (uids.length === 0) continue;
 
         const aCorbeille: number[] = [];

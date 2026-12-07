@@ -7,6 +7,11 @@ describe("estAlerteEmploi", () => {
     expect(estAlerteEmploi({ expediteur: "donotreply@match.indeed.com", sujet: "Acheteur Confirmé H/F" })).toBe(true);
     expect(estAlerteEmploi({ expediteur: "news@mail.michaelpage.fr", sujet: "Nouveaux postes" })).toBe(true);
     expect(estAlerteEmploi({ expediteur: "ALERTE@Meteojob.com", sujet: "Offres pour vous" })).toBe(true);
+    expect(estAlerteEmploi({ expediteur: "no-reply@applicants-digitalrecruiters.com", sujet: "Nouvelles opportunités chez DATANUMIA" })).toBe(true);
+    expect(estAlerteEmploi({ expediteur: "no-reply@applicants-digitalrecruiters.com", sujet: "Dernier rappel : Nouvelles opportunités chez Groupe MONOPRIX" })).toBe(true);
+    // Même plateforme, autre objet : peut-être une étape de candidature, donc laissé au tri des candidatures.
+    expect(estAlerteEmploi({ expediteur: "no-reply@applicants-digitalrecruiters.com", sujet: "Votre prochaine étape chez Groupe MONOPRIX" })).toBe(false);
+    expect(estAlerteEmploi({ expediteur: "no-reply@applicants-digitalrecruiters.com", sujet: "Votre candidature chez DATANUMIA" })).toBe(false);
   });
 
   it("laisse en boîte de réception les mails de candidature, même du même site", () => {

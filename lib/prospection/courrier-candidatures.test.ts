@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { courrierARanger, debutDuTri, dossierMarqueEtoile, dossierPourNature, estCandidatPossible, TRI_DEPUIS, trouverDossier } from "./courrier-candidatures";
+import { courrierARanger, debutDuTri, dossierMarqueEtoile, dossierPourNature, estCandidatPossible, RETRI_DEPUIS, TRI_DEPUIS, trouverDossier } from "./courrier-candidatures";
 
 describe("estCandidatPossible", () => {
   it("retient les mails dont l'objet parle d'une candidature", () => {
@@ -101,5 +101,12 @@ describe("debutDuTri", () => {
   it("suit la fenêtre demandée une fois la date de début dépassée", () => {
     const maintenant = new Date("2026-11-20T10:00:00Z");
     expect(debutDuTri(3, maintenant).getTime()).toBe(maintenant.getTime() - 3 * 86_400_000);
+  });
+
+  it("remonte jusqu'au début du retri pour les anciens mails, pas au-delà", () => {
+    const maintenant = new Date("2026-12-07T10:00:00Z");
+    expect(debutDuTri(365, maintenant, true).getTime()).toBe(new Date(`${RETRI_DEPUIS}T00:00:00+01:00`).getTime());
+    expect(debutDuTri(365, maintenant, true).getTime()).toBeLessThan(new Date("2026-07-01T00:00:00Z").getTime());
+    expect(debutDuTri(30, maintenant, true).getTime()).toBe(maintenant.getTime() - 30 * 86_400_000);
   });
 });

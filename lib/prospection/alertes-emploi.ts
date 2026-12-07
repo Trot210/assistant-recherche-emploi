@@ -11,9 +11,16 @@ const DOMAINES_ALERTES =
 // réception : ce n'est pas une alerte.
 const SUJET_CANDIDATURE = /candidature|application|postul|entretien|interview|recrutement|nous avons bien re/i;
 
+// Plateformes de pages carrières qui envoient AUSSI les mails de candidature depuis la même adresse : seul un
+// objet d'alerte précis y est rangé (Digital Recruiters : « Nouvelles opportunités chez Groupe MONOPRIX »).
+const ALERTES_PAR_OBJET: { domaine: RegExp; sujet: RegExp }[] = [
+  { domaine: /(^|\.)applicants-digitalrecruiters\.com$/, sujet: /^\s*(dernier rappel\s*:\s*)?nouvelles opportunit[ée]s chez\b/i },
+];
+
 export function estAlerteEmploi(params: { expediteur: string; sujet: string }): boolean {
   const domaine = params.expediteur.trim().toLowerCase().split("@")[1] ?? "";
-  return DOMAINES_ALERTES.test(domaine) && !SUJET_CANDIDATURE.test(params.sujet);
+  if (SUJET_CANDIDATURE.test(params.sujet)) return false;
+  return DOMAINES_ALERTES.test(domaine) || ALERTES_PAR_OBJET.some((r) => r.domaine.test(domaine) && r.sujet.test(params.sujet));
 }
 
 // Seules les alertes reçues à partir de cette date sont rangées : les plus anciennes ont été traitées à

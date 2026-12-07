@@ -51,7 +51,7 @@ async function envoisConnus(supabase: SupabaseClient<Database>, userId: string):
 export async function analyserCourrier(
   supabase: SupabaseClient<Database>,
   userId: string,
-  options: { jours: number; max: number; claudeDisponible: boolean; avecProspection?: boolean },
+  options: { jours: number; max: number; claudeDisponible: boolean; avecProspection?: boolean; anciens?: boolean },
 ): Promise<BilanAnalyse> {
   if (!options.claudeDisponible) return { lignes: [], restants: 0, tentatives: 0, erreursClaude: [] };
 
@@ -60,8 +60,8 @@ export async function analyserCourrier(
   if (erreurMemoire) throw new Error("La mémoire des mails de candidature est indisponible (migration 0025 à appliquer dans Supabase)");
   const dejaLus = new Set((connus ?? []).map((c) => c.message_id));
   const moi = process.env.IMAP_USER ?? process.env.SMTP_USER ?? "";
-  // Jamais avant la date de début du tri : l'existant n'est pas touché.
-  const depuis = debutDuTri(options.jours);
+  // Jamais avant la date de début du tri, sauf retri demandé des anciens mails.
+  const depuis = debutDuTri(options.jours, new Date(), options.anciens === true);
 
   let lus: CourrierLu[] = [];
   let restants = 0;

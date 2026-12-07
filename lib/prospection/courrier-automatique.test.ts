@@ -132,6 +132,13 @@ describe("estMailRecruteur", () => {
   it("exige un expéditeur de recrutement, même avec un objet de proposition", () => {
     expect(estMailRecruteur({ expediteur: "ami@exemple.example", sujet: "Opportunité de poste" })).toBe(false);
   });
+
+  it("laisse de côté les envois automatiques « no-reply », comme les alertes des pages carrières", () => {
+    const sujet = "Nouvelles opportunités chez Groupe MONOPRIX";
+    expect(estMailRecruteur({ expediteur: "no-reply@applicants-digitalrecruiters.com", sujet })).toBe(false);
+    expect(estMailRecruteur({ expediteur: "Jobs <noreply@talent-exemple.example>", sujet: "Opportunité de poste" })).toBe(false);
+    expect(categorieAutomatique({ expediteur: "no-reply@applicants-digitalrecruiters.com", sujet, listeDesinscription: true })).toBe("alerte");
+  });
 });
 
 describe("dossier Recruteurs", () => {
