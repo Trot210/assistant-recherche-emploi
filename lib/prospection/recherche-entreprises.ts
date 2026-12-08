@@ -127,6 +127,24 @@ export function filtrerSiegeDansZone<T extends { departement: string | null }>(
   return entreprises.filter((e) => e.departement !== null && departements.includes(e.departement));
 }
 
+// L'API refuse parfois une demande (429) en indiquant combien de secondes patienter,
+// même quand ce site en fait peu : on attend et on redemande, sans insister indéfiniment.
+const ESSAIS = 3;
+const ATTENTE_MAX_S = 5;
+
+export async function appelerAnnuaire(url: string): Promise<ReponseApi> {
+  for (let essai = 1; ; essai++) {
+    const res = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
+    if (res.ok) return (await res.json()) as ReponseApi;
+    if (res.status !== 429) throw new Error(`Recherche d'entreprises indisponible (${res.status})`);
+    if (essai === ESSAIS) {
+      throw new Error("L'annuaire des entreprises est saturé pour le moment : réessaie dans une minute.");
+    }
+    const secondes = Number(res.headers.get("retry-after")) || 2;
+    await new Promise((reprendre) => setTimeout(reprendre, Math.min(secondes, ATTENTE_MAX_S) * 1000));
+  }
+}
+
 // Comme le filtre de siège écarte une bonne part de chaque page de l'API, on
 // enchaîne quelques pages (bornées) jusqu'à remplir une page de résultats.
 const MAX_APPELS_API = 5;
@@ -137,16 +155,16 @@ export async function rechercherEntreprises(criteres: CriteresRecherche): Promis
   let totalPages = page;
 
   for (let appel = 0; appel < MAX_APPELS_API && page <= totalPages; appel++) {
-    const res = await fetch(construireUrlRecherche({ ...criteres, page }), {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    });
-
-    if (!res.ok) {
-      throw new Error(`Recherche d'entreprises indisponible (${res.status})`);
+    let reponse: ReponseApi;
+    try {
+      reponse = await appelerAnnuaire(construireUrlRecherche({ ...criteres, page }));
+    } catch (erreur) {
+      // Ce qui est déjà reçu reste utile : « Voir la suite » reprendra à cette page.
+      if (gardees.length > 0) break;
+      throw erreur;
     }
 
-    const resultat = normaliserReponse((await res.json()) as ReponseApi);
+    const resultat = normaliserReponse(reponse);
     totalPages = resultat.totalPages;
     gardees.push(...filtrerSiegeDansZone(resultat.entreprises, criteres.departements));
     page++;
@@ -208,10 +226,7 @@ export function construireUrlParNom(criteres: CriteresParNom): string {
 }
 
 export async function rechercherParNom(criteres: CriteresParNom): Promise<ResultatRecherche> {
-  const res = await fetch(construireUrlParNom(criteres), { headers: { Accept: "application/json" }, cache: "no-store" });
-  if (!res.ok) throw new Error(`Recherche d'entreprises indisponible (${res.status})`);
-
-  const resultat = normaliserReponse((await res.json()) as ReponseApi);
+  const resultat = normaliserReponse(await appelerAnnuaire(construireUrlParNom(criteres)));
   const page = criteres.page ?? 1;
   return { entreprises: resultat.entreprises, pageSuivante: page < resultat.totalPages ? page + 1 : null };
 }

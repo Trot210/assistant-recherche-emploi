@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { memeEntreprise } from "@/lib/prospection/offres";
-import { normaliserReponse } from "@/lib/prospection/recherche-entreprises";
+import { appelerAnnuaire, normaliserReponse } from "@/lib/prospection/recherche-entreprises";
 
 const SEARCH_URL = "https://recherche-entreprises.api.gouv.fr/search";
 
@@ -35,16 +35,17 @@ export async function POST(request: Request) {
     }
   }
 
-  const res = await fetch(`${SEARCH_URL}?${new URLSearchParams({ q: employeur, etat_administratif: "A", per_page: "10" })}`, {
-    cache: "no-store",
-  });
-  if (!res.ok) {
-    return NextResponse.json({ error: `La base Sirene n'a pas répondu (${res.status}), réessaie dans un instant` }, { status: 502 });
+  let reponse: Awaited<ReturnType<typeof appelerAnnuaire>>;
+  try {
+    reponse = await appelerAnnuaire(`${SEARCH_URL}?${new URLSearchParams({ q: employeur, etat_administratif: "A", per_page: "10" })}`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "La base Sirene n'a pas répondu, réessaie dans un instant";
+    return NextResponse.json({ error: message }, { status: 502 });
   }
 
   // Parmi les résultats qui portent bien le nom de l'employeur, on retient la
   // plus grande structure : c'est celle qui a un siège et des services métier.
-  const candidats = normaliserReponse(await res.json())
+  const candidats = normaliserReponse(reponse)
     .entreprises.filter((e) => memeEntreprise(e.nom, employeur))
     .sort((a, b) => Number(b.tranche_effectif ?? 0) - Number(a.tranche_effectif ?? 0));
   const trouvee = candidats[0];

@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   analyserTermeRecherche,
   construireUrlParNom,
   construireUrlRecherche,
   filtrerSiegeDansZone,
   normaliserReponse,
+  rechercherEntreprises,
 } from "@/lib/prospection/recherche-entreprises";
 import { secteurPourNaf, tranchesAPartirDe } from "@/lib/prospection/secteurs";
 
@@ -150,5 +151,55 @@ describe("secteurPourNaf", () => {
     expect(secteurPourNaf("46.17A")).toBeNull();
     expect(secteurPourNaf("77.40Z")).toBeNull();
     expect(secteurPourNaf(null)).toBeNull();
+  });
+});
+
+describe("quand l'annuaire répond « trop de demandes »", () => {
+  const criteres = { secteurId: "conseil-retail", departements: ["75"], effectifMin: "21" };
+  const sature = () => new Response("Too Many Requests.", { status: 429, headers: { "retry-after": "3" } });
+  const page = (nb: number, totalPages = 1) =>
+    new Response(
+      JSON.stringify({
+        results: Array.from({ length: nb }, (_, i) => ({ siren: `fictif-${i}`, siege: { departement: "75" } })),
+        total_pages: totalPages,
+      }),
+    );
+
+  // Les attentes sont simulées : le test ne dure pas le temps demandé par l'annuaire.
+  function simuler(...reponses: Response[]) {
+    vi.useFakeTimers();
+    const appels = vi.fn(async () => reponses.shift() ?? sature());
+    vi.stubGlobal("fetch", appels);
+    return appels;
+  }
+  async function terminer<T>(promesse: Promise<T>): Promise<T> {
+    promesse.catch(() => {});
+    await vi.runAllTimersAsync();
+    return promesse;
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("patiente puis redemande", async () => {
+    const appels = simuler(sature(), page(2));
+    const resultat = await terminer(rechercherEntreprises(criteres));
+    expect(resultat.entreprises).toHaveLength(2);
+    expect(appels).toHaveBeenCalledTimes(2);
+  });
+
+  it("garde les entreprises déjà reçues si la page suivante reste bloquée", async () => {
+    simuler(page(2, 4));
+    const resultat = await terminer(rechercherEntreprises(criteres));
+    expect(resultat.entreprises).toHaveLength(2);
+    expect(resultat.pageSuivante).toBe(2);
+  });
+
+  it("le dit en clair quand rien n'a pu être lu, sans insister indéfiniment", async () => {
+    const appels = simuler();
+    await expect(terminer(rechercherEntreprises(criteres))).rejects.toThrow("annuaire des entreprises est saturé");
+    expect(appels).toHaveBeenCalledTimes(3);
   });
 });
