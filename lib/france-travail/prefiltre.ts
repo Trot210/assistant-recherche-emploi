@@ -13,7 +13,7 @@
 // ou plus n'est écartée. Ils ne s'appliquent qu'aux NOUVELLES insertions :
 // une offre déjà en base (et ses candidatures) n'est jamais touchée.
 
-const MOTIFS_HORS_CIBLE: RegExp[] = [
+export const MOTIFS_HORS_CIBLE: RegExp[] = [
   // Banque / assurance grand public
   /\bconseill\w* (de |en )?clientele\b/,
   /\bconseill\w* (bancaire|financier|en assurance|en gestion de patrimoine)/,

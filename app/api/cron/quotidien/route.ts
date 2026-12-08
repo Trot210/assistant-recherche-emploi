@@ -273,6 +273,7 @@ export async function POST(request: Request) {
       .eq("user_id", userId)
       .eq("nature", "entretien")
       .is("fiche_entretien", null)
+      .is("action_faite_at", null)
       .gte("date_mail", new Date(Date.now() - 14 * 86_400_000).toISOString())
       .limit(20);
     const aPreparer = ficheError ? [] : ficheAPreparer(entretiensSansFiche ?? []).slice(0, MAX_FICHES_MATIN);

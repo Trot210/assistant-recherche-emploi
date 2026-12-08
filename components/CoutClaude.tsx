@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { formaterUsd } from "@/lib/anthropic/tarifs";
+import { formaterUsd, libelleFonction } from "@/lib/anthropic/tarifs";
 
 interface Quotas {
   claude: { depenseMoisUsd: number; plafondUsd: number; appels: number; parFonction: { fonction: string; coutUsd: number; appels: number }[] } | null;
@@ -15,7 +15,8 @@ interface Quotas {
 // à Claude ce mois-ci (avec un plafond réglable) et crédits Hunter restants.
 // L'estimation ne compte que les appels faits depuis le suivi ; la facture
 // officielle reste celle de la console Anthropic.
-export default function CoutClaude({ detail = false }: { detail?: boolean }) {
+// `alerteSeulement` : ne rien afficher tant que le plafond n'est pas atteint.
+export default function CoutClaude({ detail = false, alerteSeulement = false }: { detail?: boolean; alerteSeulement?: boolean }) {
   const [quotas, setQuotas] = useState<Quotas | null>(null);
   const [edition, setEdition] = useState(false);
   const [plafond, setPlafond] = useState("");
@@ -48,6 +49,8 @@ export default function CoutClaude({ detail = false }: { detail?: boolean }) {
   if (!quotas || (!quotas.claude && !quotas.hunter)) return null;
   const { claude, hunter } = quotas;
   const atteint = claude && claude.plafondUsd > 0 && claude.depenseMoisUsd >= claude.plafondUsd;
+
+  if (alerteSeulement && !atteint) return null;
 
   return (
     <div className="prospection-meta" style={{ marginBottom: 14 }}>
@@ -93,7 +96,7 @@ export default function CoutClaude({ detail = false }: { detail?: boolean }) {
         <div style={{ marginTop: 6 }}>
           {claude.parFonction.map((f) => (
             <div key={f.fonction}>
-              {f.fonction} : {formaterUsd(f.coutUsd)} ({f.appels} appel{f.appels > 1 ? "s" : ""})
+              {libelleFonction(f.fonction)} : {formaterUsd(f.coutUsd)} ({f.appels} appel{f.appels > 1 ? "s" : ""})
             </div>
           ))}
         </div>

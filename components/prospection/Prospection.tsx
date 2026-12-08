@@ -1,7 +1,7 @@
 "use client";
 
+import Navigation from "@/components/Navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { formaterDateFr } from "@/lib/prospection/dates";
 import { estEnvoye } from "@/lib/prospection/suppression";
@@ -197,25 +197,8 @@ export default function Prospection({ userId, hunterActif, smtpActif, imapActif,
   }, [prospections]);
 
   return (
-    <div className="wrap">
-      <div className="top-row">
-        <div>
-          <h1 className="brand-title">
-            <Link href="/aujourdhui" className="brand-link" aria-label="Le Rayon — retour à Aujourd'hui">
-              Le Rayon
-            </Link>
-          </h1>
-          <p className="eyebrow">Candidatures spontanées</p>
-        </div>
-        <div className="top-actions">
-          <Link href="/aujourdhui" className="action-btn">
-            Aujourd&apos;hui
-          </Link>
-          <Link href="/offres" className="action-btn">
-            Offres
-          </Link>
-        </div>
-      </div>
+    <div className="wrap app">
+      <Navigation sousTitre="Candidatures spontanées" />
 
       <div className="stats">
         <div className="stat">

@@ -39,6 +39,8 @@ interface Resultat {
 interface Props {
   onAssociee: (prospection: Prospection) => void;
   onFilModifie: () => void;
+  // « Aujourd'hui » : seul le titre (avec le nombre en attente) tant qu'on ne l'ouvre pas.
+  repliable?: boolean;
 }
 
 const LIBELLE_CONFIANCE: Record<Proposition["confiance"], string> = {
@@ -50,7 +52,8 @@ const LIBELLE_CONFIANCE: Record<Proposition["confiance"], string> = {
 // Recherche des réponses dans la boîte mail (lecture seule). Chaque réponse
 // trouvée est proposée avec son classement ; rien n'est enregistré avant que
 // l'utilisateur ne l'associe lui-même à la candidature.
-export default function ReponsesPanel({ onAssociee, onFilModifie }: Props) {
+export default function ReponsesPanel({ onAssociee, onFilModifie, repliable = false }: Props) {
+  const [ouvert, setOuvert] = useState(!repliable);
   const [enCours, setEnCours] = useState(false);
   // Réponses déjà détectées et mémorisées : affichées à l'ouverture, sans relire la boîte mail.
   const [depuisMemoire, setDepuisMemoire] = useState(false);
@@ -172,7 +175,17 @@ export default function ReponsesPanel({ onAssociee, onFilModifie }: Props) {
 
   return (
     <div className="prospection-bloc">
-      <h3>Réponses reçues</h3>
+      {repliable ? (
+        <h3 className={ouvert ? undefined : "ferme"}>
+          <button type="button" className="titre-repliable" aria-expanded={ouvert} onClick={() => setOuvert((o) => !o)}>
+            Réponses reçues{resultat?.propositions.length ? ` (${resultat.propositions.length})` : ""}
+            <span aria-hidden="true">{ouvert ? "−" : "+"}</span>
+          </button>
+        </h3>
+      ) : (
+        <h3>Réponses reçues</h3>
+      )}
+      <div hidden={!ouvert}>
       <p className="prospection-meta" style={{ marginBottom: 10 }}>
         Lit ta boîte mail en lecture seule, uniquement les messages des entreprises à qui tu as écrit. Rien n&apos;est
         enregistré sans ton accord.
@@ -290,6 +303,7 @@ export default function ReponsesPanel({ onAssociee, onFilModifie }: Props) {
             </div>
           );
         })}
+      </div>
       </div>
     </div>
   );

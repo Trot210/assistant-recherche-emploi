@@ -66,3 +66,25 @@ export function debutMoisParis(maintenant: Date): string {
 export function formaterUsd(montant: number): string {
   return `${montant.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: montant < 1 ? 3 : 2 })} $`;
 }
+
+// Noms affichés pour le détail du coût : la base garde les noms internes.
+const LIBELLES_FONCTIONS: Record<string, string> = {
+  "classement-reponses": "Classement des réponses",
+  "conseil-reponse": "Conseils sur une réponse",
+  "courrier-candidatures": "Tri des mails",
+  cv: "CV adaptés",
+  "extraction-offre": "Lecture d'annonces",
+  fiche: "Analyse d'entreprises",
+  "fiche-entreprise": "Analyse d'entreprises",
+  "fiche-entretien": "Fiches d'entretien",
+  lettre: "Lettres de motivation",
+  "message-motivation": "Messages de motivation",
+  prospection: "Messages spontanés",
+  "relance-candidature": "Relances sur offres",
+  "relances-auto": "Relances du matin",
+  scoring: "Notation des offres",
+};
+
+export function libelleFonction(fonction: string): string {
+  return LIBELLES_FONCTIONS[fonction] ?? fonction;
+}

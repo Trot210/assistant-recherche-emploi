@@ -40,11 +40,12 @@ export function memeEntreprise(nomEntreprise: string, nomEmployeurOffre: string 
   return motsDistinctifs(nomEmployeurOffre).includes(marque);
 }
 
-// Intitulés qui relèvent des métiers visés (category, trade marketing, produit,
-// achats, business development, grands comptes, conseil), hors métiers écartés
-// par le pré-filtre de la synchronisation.
-const TITRE_CIBLE =
-  /category|cat[ée]gor|trade market|shopper|chef de produit|chef de marque|product manager|product owner|brand manager|marketing|ach[ae]teur|achats?\b|buyer|procurement|sourcing|business develop|d[ée]veloppement commercial|key account|grands? comptes?|\bkam\b|account manager|responsable (commercial|des ventes)|consultant|merchandising|assortiment/i;
+// Intitulés des cinq métiers visés, et d'eux seuls : category management, trade marketing, chef de produit,
+// grands comptes, achats. Le conseil, l'informatique (« product owner ») et le commercial ou marketing
+// généraliste ramenaient des centaines d'annonces sans rapport. Les mêmes motifs partent vers la base (voir
+// lib/offres-ciblees.ts) : rester sur une syntaxe que PostgreSQL comprend aussi.
+export const TITRE_CIBLE =
+  /category|(chef|cheffe|responsable) de cat[ée]gorie|trade[ -]market|shopper|chef(fe)? de (produit|marque|groupe)|brand manager|key account|grands? comptes?|comptes?[ -]cl[ée]s|\bkam\b|ach[ae]teu(r|se)|\bachats?\b|\bbuyer\b|procurement|sourcing manager|responsable (du )?sourcing|assortiment/i;
 
 export function offrePertinente(titre: string): boolean {
   return TITRE_CIBLE.test(titre) && !estOffreHorsCible(titre);

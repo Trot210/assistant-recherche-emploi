@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import ListeRepliable from "@/components/ListeRepliable";
 import { formaterDateFr } from "@/lib/prospection/dates";
 import { lireCandidaturesARelancer, type CandidatureARelancer } from "@/lib/prospection/relance-candidature";
 
@@ -71,10 +72,11 @@ export default function CandidaturesARelancer() {
 
   return (
     <div className="prospection-bloc">
-      <h3>Candidatures sans nouvelles ({liste.length})</h3>
+      <h3>Candidatures sur offres sans nouvelles ({liste.length})</h3>
       {erreur && <p className="prospection-erreur">{erreur}</p>}
-      <div className="prospection-liste">
-        {liste.map((c) => {
+      <ListeRepliable
+        elements={liste}
+        rendre={(c) => {
           const brouillon = brouillons[c.id];
           return (
             <div key={c.id} className="prospection-ligne">
@@ -90,10 +92,10 @@ export default function CandidaturesARelancer() {
                   <textarea readOnly value={brouillon.corps} rows={8} style={{ width: "100%", marginTop: 4 }} aria-label="Brouillon de relance" />
                 </div>
               )}
-              <div style={{ marginTop: 6, display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <div className="prospection-actions" style={{ marginTop: 8 }}>
                 {!brouillon ? (
                   <button type="button" className="action-btn primary" disabled={enCours !== null} onClick={() => preparer(c.id)}>
-                    {enCours === c.id ? "Rédaction..." : "Préparer un brouillon de relance"}
+                    {enCours === c.id ? "Rédaction…" : "Brouillon de relance"}
                   </button>
                 ) : (
                   <button type="button" className="action-btn primary" onClick={() => copier(c.id, `${brouillon.objet}\n\n${brouillon.corps}`)}>
@@ -102,7 +104,7 @@ export default function CandidaturesARelancer() {
                 )}
                 {c.lien && (
                   <a href={c.lien} target="_blank" rel="noopener noreferrer" className="action-btn">
-                    Ouvrir l&apos;offre
+                    Voir l&apos;offre
                   </a>
                 )}
                 <button type="button" className="action-btn" onClick={() => classer(c.id)}>
@@ -111,8 +113,8 @@ export default function CandidaturesARelancer() {
               </div>
             </div>
           );
-        })}
-      </div>
+        }}
+      />
     </div>
   );
 }

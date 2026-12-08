@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coutEstimeUsd, debutMoisParis, formaterUsd, mesurerUsage } from "@/lib/anthropic/tarifs";
+import { coutEstimeUsd, debutMoisParis, formaterUsd, libelleFonction, mesurerUsage } from "@/lib/anthropic/tarifs";
 
 describe("mesurerUsage", () => {
   it("lit les compteurs de l'API et met à zéro ceux qui manquent", () => {
@@ -43,5 +43,12 @@ describe("formaterUsd", () => {
   it("garde trois décimales sous 1 $ pour ne pas arrondir les petits montants à zéro", () => {
     expect(formaterUsd(0.0123)).toBe("0,012 $");
     expect(formaterUsd(2.5)).toBe("2,50 $");
+  });
+});
+
+describe("libelleFonction", () => {
+  it("traduit les noms internes et laisse les inconnus tels quels", () => {
+    expect(libelleFonction("courrier-candidatures")).toBe("Tri des mails");
+    expect(libelleFonction("nouvelle-chose")).toBe("nouvelle-chose");
   });
 });

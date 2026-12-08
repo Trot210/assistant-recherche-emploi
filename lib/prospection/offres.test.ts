@@ -51,6 +51,43 @@ describe("offrePertinente", () => {
   });
 });
 
+describe("offrePertinente : cinq métiers seulement", () => {
+  it("retient category, trade marketing, chef de produit, grands comptes et achats", () => {
+    for (const titre of [
+      "Category Manager H/F",
+      "Chef de catégorie PGC",
+      "Assistant Trade Marketing",
+      "Shopper Marketing Manager",
+      "Cheffe de produit alimentaire",
+      "Chef de groupe marketing produits",
+      "Brand Manager",
+      "Key Account Manager GMS",
+      "KAM junior",
+      "Responsable comptes clés",
+      "Acheteuse industrielle",
+      "Assistant achats",
+      "Procurement Officer",
+    ]) {
+      expect(offrePertinente(titre), titre).toBe(true);
+    }
+  });
+
+  it("écarte le conseil, les postes informatiques et le commercial ou marketing généraliste", () => {
+    for (const titre of [
+      "Consultant reporting réglementaire bancaire",
+      "Product Owner Senior SI",
+      "DATA & IA PRODUCT MANAGER",
+      "Business Developer BtoB",
+      "Responsable Développement Commercial",
+      "Freelance CRM & Growth Marketing Manager",
+      "Responsable Commercial",
+      "Chargé de recrutement et sourcing",
+    ]) {
+      expect(offrePertinente(titre), titre).toBe(false);
+    }
+  });
+});
+
 describe("selectionnerOffres", () => {
   it("garde les offres pertinentes de l'entreprise, les plus récentes d'abord, sans doublon", () => {
     const liste = [

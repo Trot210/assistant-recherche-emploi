@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { formaterDateFr } from "@/lib/prospection/dates";
 import { offrePertinente } from "@/lib/prospection/offres";
-import { aujourdhuiParis, estEnCours, jourDeRelance, relanceDue } from "@/lib/prospection/workflow";
+import { aujourdhuiParis, jourDeRelance } from "@/lib/prospection/workflow";
 import { calculerPriorite, resumerPriorite } from "@/lib/prospection/priorite";
 import { envoiASurveiller } from "@/lib/prospection/envois-alertes";
 import { formaterProgrammation } from "@/lib/prospection/planification";
@@ -17,11 +17,13 @@ import OutilsBoiteMail from "@/components/OutilsBoiteMail";
 import Statistiques from "@/components/Statistiques";
 import CoutClaude from "@/components/CoutClaude";
 import MailsAFaire from "@/components/MailsAFaire";
+import Navigation from "@/components/Navigation";
+import ListeRepliable from "@/components/ListeRepliable";
+import { repartirMessages, type RelanceDuJour } from "@/lib/prospection/relances-du-jour";
 import ReponsesPanel from "@/components/prospection/ReponsesPanel";
 
 const JOURS_NOUVELLES_OFFRES = 3;
 const JOURS_ACTIONS_A_VENIR = 7;
-const MAX_LIGNES = 5;
 
 function ajouterJours(date: string, jours: number): string {
   const d = new Date(`${date}T00:00:00Z`);
@@ -41,6 +43,10 @@ export default function Aujourdhui({ imapActif }: { imapActif: boolean }) {
   const [nouvellesOffres, setNouvellesOffres] = useState<number | null>(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
+  // Comptés par le bloc des mails ; null tant qu'ils ne sont pas lus.
+  const [comptesMails, setComptesMails] = useState<{ entretiens: number; aFaire: number } | null>(null);
+  // Les réglages ne sont chargés qu'à leur première ouverture.
+  const [reglagesVus, setReglagesVus] = useState(false);
 
   const charger = useCallback(async () => {
     const depuis = new Date(Date.now() - JOURS_NOUVELLES_OFFRES * 86_400_000).toISOString();
@@ -70,8 +76,6 @@ export default function Aujourdhui({ imapActif }: { imapActif: boolean }) {
   const aujourdhui = aujourdhuiParis();
   const nomEntreprise = useMemo(() => new Map(entreprises.map((e) => [e.id, e.nom])), [entreprises]);
 
-  const aValider = prospections.filter((p) => estEnCours(p.statut));
-  const relancesDues = prospections.filter((p) => p.type === "initial" && relanceDue(p, aujourdhui));
   const limiteActions = ajouterJours(aujourdhui, JOURS_ACTIONS_A_VENIR);
   const actions = prospections
     .filter((p) => p.type === "initial" && p.prochaine_action && (p.prochaine_action_date ?? "") <= limiteActions)
@@ -101,90 +105,84 @@ export default function Aujourdhui({ imapActif }: { imapActif: boolean }) {
     return p ? `${nomEntreprise.get(p.entreprise_id) ?? "Entreprise"} — ${p.poste_vise}` : "Message";
   };
 
+  const idsProgrammes = new Set(envoisAVenir.map((x) => x.prospection_id));
+  const { messages, relances } = repartirMessages(prospections, aujourdhui, idsProgrammes);
+  const aRelire = relances.filter((r) => r.brouillon).length;
+
+  const compteurs = [
+    { libelle: "Relances", valeur: chargement ? undefined : relances.length, href: "#relances", ton: "ambre" },
+    { libelle: "À faire dans les mails", valeur: comptesMails?.aFaire, href: "#a-faire", ton: "brique" },
+    { libelle: "Entretiens à venir", valeur: comptesMails?.entretiens, href: "#entretiens", ton: "vert" },
+    { libelle: `Offres ciblées (${JOURS_NOUVELLES_OFFRES} j)`, valeur: nouvellesOffres ?? undefined, href: "/offres", ton: "bleu" },
+  ];
+
   const rien =
-    !chargement && aValider.length === 0 && relancesDues.length === 0 && actions.length === 0 && !(nouvellesOffres && nouvellesOffres > 0);
+    !chargement && comptesMails?.entretiens === 0 && comptesMails.aFaire === 0 && relances.length === 0 && messages.length === 0 && actions.length === 0;
 
   const nom = (p: Prospection) => nomEntreprise.get(p.entreprise_id) ?? "Entreprise";
 
-  return (
-    <div className="wrap">
-      <div className="top-row">
-        <div>
-          <h1 className="brand-title">
-            <Link href="/aujourdhui" className="brand-link" aria-label="Le Rayon — retour à Aujourd'hui">
-              Le Rayon
-            </Link>
-          </h1>
-          <p className="eyebrow">Aujourd&apos;hui · {formaterDateFr(aujourdhui)}</p>
+  const ligneRelance = ({ initial, brouillon }: RelanceDuJour) => {
+    const p = (brouillon ?? initial) as Prospection;
+    return (
+      <div key={p.id} className="prospection-ligne due">
+        <div className="prospection-titre">
+          {nom(p)} — {p.poste_vise}
         </div>
-        <div className="top-actions">
-          <Link href="/prospection" className="action-btn">
-            Candidatures spontanées
-          </Link>
-          <Link href="/offres" className="action-btn">
-            Offres
-          </Link>
+        <div className="prospection-meta">
+          {brouillon ? "Brouillon prêt à relire" : "À préparer"}
+          {initial?.date_envoi ? ` · premier envoi le ${formaterDateFr(initial.date_envoi)}` : ""}
+          {initial?.prochaine_relance ? ` · prévue le ${formaterDateFr(jourDeRelance(initial.prochaine_relance))}` : ""}
         </div>
       </div>
+    );
+  };
+
+  return (
+    <div className="wrap app">
+      <Navigation sousTitre={`Aujourd'hui · ${formaterDateFr(aujourdhui)}`} />
+
+      <nav className="stats compteurs" aria-label="Résumé du jour">
+        {compteurs.map((c) => (
+          <Link key={c.libelle} href={c.href} className={`stat ${c.valeur ? c.ton : "zero"}`}>
+            <b>{c.valeur ?? "…"}</b>
+            <span>{c.libelle}</span>
+          </Link>
+        ))}
+      </nav>
 
       <AlertePanne />
-
-      <CoutClaude detail />
+      <CoutClaude alerteSeulement />
 
       {erreur && <p className="prospection-erreur" style={{ marginBottom: 14 }}>{erreur}</p>}
-      {chargement && <p className="prospection-meta">Chargement...</p>}
       {rien && <p className="track-empty">Rien d&apos;urgent aujourd&apos;hui.</p>}
 
-      <MailsAFaire />
-
-      <CandidaturesARelancer />
-
-      {aValider.length > 0 && (
-        <div className="prospection-bloc">
-          <h3>Messages à valider ({aValider.length})</h3>
-          <div className="prospection-liste">
-            {aValider.slice(0, MAX_LIGNES).map((p) => (
-              <div key={p.id} className="prospection-ligne">
-                <div className="prospection-titre">
-                  {nom(p)} — {p.poste_vise}
-                </div>
-                <div className="prospection-meta">{p.type === "relance" ? "Relance" : "Premier message"} · {p.statut === "a_valider" ? "à relire" : "prêt à envoyer"}</div>
-              </div>
-            ))}
+      {relances.length > 0 && (
+        <section id="relances" className="prospection-bloc">
+          <h3>Relances ({relances.length})</h3>
+          <ListeRepliable elements={relances} rendre={ligneRelance} />
+          <div className="pied-bloc">
+            {aRelire > 0 && (
+              <Link href="/prospection?onglet=messages" className="action-btn primary">
+                Relire les brouillons ({aRelire})
+              </Link>
+            )}
+            {relances.length > aRelire && (
+              <Link href="/prospection?onglet=relances" className={`action-btn${aRelire > 0 ? "" : " primary"}`}>
+                Préparer les relances ({relances.length - aRelire})
+              </Link>
+            )}
           </div>
-          <Link href="/prospection?onglet=messages" className="action-btn primary" style={{ marginTop: 10, display: "inline-block" }}>
-            Ouvrir les messages
-          </Link>
-        </div>
+        </section>
       )}
 
-      {relancesDues.length > 0 && (
-        <div className="prospection-bloc">
-          <h3>Relances à faire ({relancesDues.length})</h3>
-          <div className="prospection-liste">
-            {relancesDues.slice(0, MAX_LIGNES).map((p) => (
-              <div key={p.id} className="prospection-ligne due">
-                <div className="prospection-titre">
-                  {nom(p)} — {p.poste_vise}
-                </div>
-                <div className="prospection-meta">
-                  Envoyé le {p.date_envoi ? formaterDateFr(p.date_envoi) : "?"} · prévue le{" "}
-                  {p.prochaine_relance ? formaterDateFr(jourDeRelance(p.prochaine_relance)) : "?"}
-                </div>
-              </div>
-            ))}
-          </div>
-          <Link href="/prospection?onglet=relances" className="action-btn primary" style={{ marginTop: 10, display: "inline-block" }}>
-            Préparer les relances
-          </Link>
-        </div>
-      )}
+      <MailsAFaire onComptes={setComptesMails} />
 
       {envoisEchoues.length > 0 && (
-        <div className="prospection-bloc">
+        <section className="prospection-bloc">
           <h3>Envois programmés annulés ou échoués ({envoisEchoues.length})</h3>
-          <div className="prospection-liste">
-            {envoisEchoues.map((x) => (
+          <ListeRepliable
+            elements={envoisEchoues}
+            rendre={(x) => (
               <div key={x.id} className="prospection-ligne due">
                 <div className="prospection-titre">{nomEnvoi(x)}</div>
                 <div className="prospection-erreur">
@@ -192,19 +190,46 @@ export default function Aujourdhui({ imapActif }: { imapActif: boolean }) {
                   {x.erreur ?? "raison inconnue"}
                 </div>
               </div>
-            ))}
+            )}
+          />
+          <div className="pied-bloc">
+            <Link href="/prospection?onglet=messages&filtre=programmes" className="action-btn primary">
+              Voir les envois programmés
+            </Link>
           </div>
-          <Link href="/prospection?onglet=messages&filtre=programmes" className="action-btn primary" style={{ marginTop: 10, display: "inline-block" }}>
-            Voir les envois programmés
-          </Link>
-        </div>
+        </section>
       )}
 
+      {messages.length > 0 && (
+        <section className="prospection-bloc">
+          <h3>Premiers messages à valider ({messages.length})</h3>
+          <ListeRepliable
+            elements={messages}
+            rendre={(p) => (
+              <div key={p.id} className="prospection-ligne">
+                <div className="prospection-titre">
+                  {nom(p)} — {p.poste_vise}
+                </div>
+                <div className="prospection-meta">{p.statut === "a_valider" ? "À relire" : "Prêt à envoyer"}</div>
+              </div>
+            )}
+          />
+          <div className="pied-bloc">
+            <Link href="/prospection?onglet=messages" className="action-btn primary">
+              Ouvrir les messages
+            </Link>
+          </div>
+        </section>
+      )}
+
+      <CandidaturesARelancer />
+
       {envoisAVenir.length > 0 && (
-        <div className="prospection-bloc">
+        <section className="prospection-bloc">
           <h3>Envois programmés ({envoisAVenir.length})</h3>
-          <div className="prospection-liste">
-            {envoisAVenir.slice(0, MAX_LIGNES).map((x) => (
+          <ListeRepliable
+            elements={envoisAVenir}
+            rendre={(x) => (
               <div key={x.id} className="prospection-ligne">
                 <div className="prospection-titre">{nomEnvoi(x)}</div>
                 <div className="prospection-meta">{formaterProgrammation(new Date(x.prevu_at))}</div>
@@ -212,19 +237,22 @@ export default function Aujourdhui({ imapActif }: { imapActif: boolean }) {
                   <div className="prospection-erreur">En retard : {x.erreur}</div>
                 )}
               </div>
-            ))}
+            )}
+          />
+          <div className="pied-bloc">
+            <Link href="/prospection?onglet=messages&filtre=programmes" className="action-btn">
+              Gérer les envois programmés
+            </Link>
           </div>
-          <Link href="/prospection?onglet=messages&filtre=programmes" className="action-btn" style={{ marginTop: 10, display: "inline-block" }}>
-            Gérer les envois programmés
-          </Link>
-        </div>
+        </section>
       )}
 
       {actions.length > 0 && (
-        <div className="prospection-bloc">
-          <h3>Prochaines actions</h3>
-          <div className="prospection-liste">
-            {actions.slice(0, MAX_LIGNES).map((p) => (
+        <section className="prospection-bloc">
+          <h3>Prochaines actions ({actions.length})</h3>
+          <ListeRepliable
+            elements={actions}
+            rendre={(p) => (
               <div
                 key={p.id}
                 className={`prospection-ligne${p.prochaine_action_date && p.prochaine_action_date <= aujourdhui ? " due" : ""}`}
@@ -236,31 +264,19 @@ export default function Aujourdhui({ imapActif }: { imapActif: boolean }) {
                   {p.prochaine_action_date ? `Pour le ${formaterDateFr(p.prochaine_action_date)}` : "Sans date"}
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
+            )}
+          />
+        </section>
       )}
 
       {imapActif ? (
-        <ReponsesPanel onAssociee={charger} onFilModifie={charger} />
+        <ReponsesPanel repliable onAssociee={charger} onFilModifie={charger} />
       ) : (
         <p className="prospection-meta">La lecture des réponses n&apos;est pas configurée (SMTP_USER et SMTP_PASSWORD).</p>
       )}
 
-      {nouvellesOffres !== null && nouvellesOffres > 0 && (
-        <div className="prospection-bloc" style={{ marginTop: 18 }}>
-          <h3>Nouvelles offres</h3>
-          <p className="prospection-meta">
-            {nouvellesOffres} offre(s) correspondant à tes postes ciblés sont arrivées ces {JOURS_NOUVELLES_OFFRES} derniers jours.
-          </p>
-          <Link href="/offres" className="action-btn" style={{ marginTop: 10, display: "inline-block" }}>
-            Voir les offres
-          </Link>
-        </div>
-      )}
-
-      {prioritaires.length > 0 && (
-        <div className="prospection-bloc" style={{ marginTop: 18 }}>
+      {(prioritaires.length > 0 || sansMessage.length > 0) && (
+        <section className="prospection-bloc">
           <h3>À écrire en premier</h3>
           <div className="prospection-liste">
             {prioritaires.map(({ entreprise, priorite }) => (
@@ -272,32 +288,26 @@ export default function Aujourdhui({ imapActif }: { imapActif: boolean }) {
               </div>
             ))}
           </div>
-          <Link href="/prospection?onglet=entreprises" className="action-btn" style={{ marginTop: 10, display: "inline-block" }}>
-            Ouvrir les entreprises
-          </Link>
-        </div>
+          <div className="pied-bloc">
+            <Link href="/prospection?onglet=entreprises" className="action-btn">
+              Ouvrir les entreprises
+            </Link>
+            {sansMessage.length > 0 && <span className="prospection-meta">{sansMessage.length} sans message</span>}
+          </div>
+        </section>
       )}
 
-      {sansMessage.length > 0 && (
-        <div className="prospection-bloc" style={{ marginTop: 18 }}>
-          <h3>Entreprises sans message ({sansMessage.length})</h3>
-          <p className="prospection-meta">
-            {sansMessage
-              .slice(0, 6)
-              .map((e) => e.nom)
-              .join(", ")}
-            {sansMessage.length > 6 ? "..." : ""}
-          </p>
-          <Link href="/prospection?onglet=entreprises" className="action-btn" style={{ marginTop: 10, display: "inline-block" }}>
-            Préparer un message
-          </Link>
-        </div>
-      )}
-      <Statistiques />
-
-      <OutilsBoiteMail imapActif={imapActif} />
-
-      <Automatisation />
+      <details className="reglages-bas" onToggle={(e) => e.currentTarget.open && setReglagesVus(true)}>
+        <summary>Statistiques, coût et réglages</summary>
+        {reglagesVus && (
+          <>
+            <CoutClaude detail />
+            <Statistiques />
+            <OutilsBoiteMail imapActif={imapActif} />
+            <Automatisation />
+          </>
+        )}
+      </details>
     </div>
   );
 }

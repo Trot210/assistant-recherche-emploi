@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { entretiensRecents, mailsAFaire, nomExpediteur, type LigneCourrierBrute } from "./mails-a-faire";
+import { dateDuRendezVous, entretiensRecents, mailsAFaire, nomExpediteur, type LigneCourrierBrute } from "./mails-a-faire";
 
 const maintenant = new Date("2026-11-20T09:00:00Z");
 
@@ -61,5 +61,56 @@ describe("entretiensRecents", () => {
   it("peut se limiter aux toutes récentes pour le récapitulatif du matin", () => {
     expect(entretiensRecents(lignes, new Date("2026-11-22T09:00:00Z"), 2)).toHaveLength(0);
     expect(entretiensRecents(lignes, new Date("2026-11-20T09:00:00Z"), 3)).toHaveLength(1);
+  });
+});
+
+describe("dateDuRendezVous", () => {
+  it("lit une date écrite en toutes lettres, avec ou sans année", () => {
+    expect(dateDuRendezVous("Réunion prévue le 7 décembre 2026 à 14h40.", "2026-12-05T10:00:00Z")).toBe("2026-12-07");
+    expect(dateDuRendezVous("Entretien mardi 1er décembre à 11h00 à Lyon.", "2026-11-27T10:00:00Z")).toBe("2026-12-01");
+  });
+
+  it("passe à l'année suivante pour un rendez-vous de janvier annoncé en décembre", () => {
+    expect(dateDuRendezVous("Entretien le 5 janvier.", "2026-12-20T10:00:00Z")).toBe("2027-01-05");
+  });
+
+  it("lit une date en chiffres et garde la plus tardive", () => {
+    expect(dateDuRendezVous("Reporté du 03/12/2026 au 10/12/2026.", "2026-12-01T10:00:00Z")).toBe("2026-12-10");
+  });
+
+  it("ne devine rien quand aucune date n'est écrite", () => {
+    expect(dateDuRendezVous("Le candidat doit terminer l'évaluation en ligne.", "2026-12-01T10:00:00Z")).toBeNull();
+    expect(dateDuRendezVous("Entretien le 31 février.", "2026-12-01T10:00:00Z")).toBeNull();
+  });
+});
+
+describe("entretiens : rappels, rendez-vous passés et « Terminé »", () => {
+  const le = new Date("2026-12-08T09:00:00Z");
+  const entretien = (extra: Partial<LigneCourrierBrute>) => ligne({ nature: "entretien", date_mail: "2026-12-07T10:00:00Z", ...extra });
+
+  it("regroupe les rappels d'un même expéditeur sur le même sujet", () => {
+    const [e, ...autres] = entretiensRecents(
+      [
+        entretien({ id: "a", sujet: "Évaluation en ligne", date_mail: "2026-11-30T10:00:00Z" }),
+        entretien({ id: "b", sujet: "RE: Évaluation en ligne ", resume: "Dernier rappel" }),
+      ],
+      le,
+    );
+    expect(autres).toHaveLength(0);
+    expect(e).toMatchObject({ id: "b", ids: ["b", "a"], resume: "Dernier rappel" });
+  });
+
+  it("n'affiche plus un entretien marqué terminé", () => {
+    expect(entretiensRecents([entretien({ action_faite_at: "2026-12-07T12:00:00Z" })], le)).toHaveLength(0);
+  });
+
+  it("signale comme passé un rendez-vous dont la date est derrière nous", () => {
+    expect(entretiensRecents([entretien({ resume: "Réunion le 7 décembre à 14h40." })], le)[0].passe).toBe(true);
+    expect(entretiensRecents([entretien({ resume: "Réunion le 8 décembre à 14h40." })], le)[0].passe).toBe(false);
+  });
+
+  it("sans date lisible, considère comme ancien un mail de plus de 10 jours", () => {
+    expect(entretiensRecents([entretien({ date_mail: "2026-11-27T08:00:00Z" })], le)[0].passe).toBe(true);
+    expect(entretiensRecents([entretien({ date_mail: "2026-11-30T08:00:00Z" })], le)[0].passe).toBe(false);
   });
 });

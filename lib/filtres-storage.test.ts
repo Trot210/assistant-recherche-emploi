@@ -49,3 +49,12 @@ describe("filtres-storage", () => {
     expect(() => sauvegarderFiltres(casse, FILTRES_PAR_DEFAUT)).not.toThrow();
   });
 });
+
+describe("portée de la liste", () => {
+  it("montre les offres ciblées par défaut et mémorise « toutes »", () => {
+    expect(FILTRES_PAR_DEFAUT.portee).toBe("ciblees");
+    const stockage = faux();
+    sauvegarderFiltres(stockage, { ...FILTRES_PAR_DEFAUT, portee: "toutes" });
+    expect(lireFiltresSauvegardes(stockage).portee).toBe("toutes");
+  });
+});

@@ -6,6 +6,7 @@ import { fenetreVerification } from "@/lib/france-travail/verification";
 import { TOUS_MOTS_CLES, TAILLE_LOT_MOTS_CLES, selectionnerLotMotsCles } from "@/lib/france-travail/motsCles";
 import { detecterStage, detecterAlternanceParTitre } from "@/lib/dashboard-utils";
 import { estOffreHorsCible } from "@/lib/france-travail/prefiltre";
+import { candidatureAConserver } from "@/lib/retention-offres";
 import type { OffreInsert } from "@/types/offre";
 
 // Chaque appel reste dans un budget de requêtes proche de l'historique
@@ -20,9 +21,9 @@ const DEPARTEMENTS_IDF = ["75", "77", "78", "91", "92", "93", "94", "95"];
 // La synchro n'a jamais supprimé les offres expirées/pourvues, seulement
 // ajouté — le catalogue grossissait indéfiniment (près de 5000 offres après
 // quelques semaines), ce qui alourdit chaque chargement du dashboard.
-// Purge les offres auto-synchronisées de plus de 1,5 mois, sauf celles
-// liées à une candidature (jamais celles où tu as généré des documents ou
-// que tu as marquées) : elles restent, quel que soit leur âge.
+// Purge les offres auto-synchronisées de plus de 1,5 mois, sauf celles qui
+// font partie de ton historique (envoyées et leurs suites, ou annotées) :
+// voir lib/retention-offres.ts.
 const RETENTION_JOURS = 45;
 
 const VINGT_MINUTES_MS = 20 * 60 * 1000;
@@ -108,11 +109,13 @@ async function purgerOffresPerimees(
   seuil.setDate(seuil.getDate() - RETENTION_JOURS);
   const seuilStr = seuil.toISOString().slice(0, 10);
 
-  const { data: candidatures } = await supabase
+  const { data: candidatures, error: erreurCandidatures } = await supabase
     .from("candidatures")
-    .select("offre_id")
+    .select("offre_id, statut, notes")
     .eq("user_id", userId);
-  const idsAConserver = (candidatures ?? []).map((c) => c.offre_id);
+  // Sans la liste de ce qu'il faut garder, on ne supprime rien.
+  if (erreurCandidatures || !candidatures) return 0;
+  const idsAConserver = candidatures.filter(candidatureAConserver).map((c) => c.offre_id);
 
   let requete = supabase
     .from("offres")

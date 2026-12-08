@@ -124,6 +124,71 @@ h1 {
   color: var(--ink-soft);
 }
 
+/* résumé cliquable d'« Aujourd'hui » */
+.compteurs a.stat {
+  color: inherit;
+  text-decoration: none;
+}
+.compteurs a.stat:hover {
+  background: var(--paper);
+}
+.compteurs a.stat:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: -2px;
+}
+.compteurs b {
+  font-variant-numeric: tabular-nums;
+}
+.compteurs .zero b {
+  color: var(--ink-soft);
+}
+#entretiens,
+#a-faire,
+#relances {
+  scroll-margin-top: 12px;
+}
+.voir-tout {
+  margin-top: 10px;
+}
+.pied-bloc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+}
+.passes {
+  margin-top: 12px;
+}
+.passes summary,
+.reglages-bas summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-soft);
+  padding: 6px 0;
+}
+.passes[open] summary,
+.reglages-bas[open] summary {
+  margin-bottom: 10px;
+}
+.reglages-bas {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+/* Message « Annuler » : fixé en bas de l'écran, visible même après un clic loin dans la liste. */
+.annulation {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 30;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  background: var(--emerald-bg);
+  border: 1px solid var(--emerald);
+  text-align: center;
+}
 /* nouvelles offres depuis la dernière visite */
 .nouvelles-offres {
   border: 1px solid var(--emerald);
@@ -877,20 +942,6 @@ select {
   padding: 0 2px;
 }
 
-/* header row + logout/add/sync buttons */
-.top-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.top-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
 /* modal (ajouter une offre) */
 .modal-overlay {
   display: none;
@@ -1325,31 +1376,6 @@ a,
     font-size: 18px;
   }
 
-  /* Une seule rangée de boutons qui défile sur le côté, au lieu d'une pile de sept lignes qui repousse le
-     contenu hors de l'écran. */
-  .top-actions {
-    width: calc(100% + 32px);
-    margin: 0 -16px 14px;
-    padding: 2px 16px 6px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scroll-padding-left: 16px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .top-actions::-webkit-scrollbar {
-    display: none;
-  }
-  .top-actions .action-btn {
-    flex: 1 0 auto;
-    white-space: nowrap;
-    scroll-snap-align: start;
-  }
-  .top-row {
-    gap: 10px;
-  }
-
   /* Liste déroulante : même allure carrée que les autres champs, avec une flèche, et pas de rendu arrondi iOS. */
   select {
     -webkit-appearance: none;
@@ -1450,5 +1476,410 @@ a,
   }
   .login-card {
     padding: 32px 20px;
+  }
+}
+
+/* Style commun aux trois pages : cartes arrondies, titres lisibles, boutons en caractères courants.
+   En tête, la navigation. */
+.app {
+  --surface: #fbfaf6;
+  --ambre-texte: #8a5a12;
+  --ombre: 0 1px 2px rgba(25, 29, 34, 0.05), 0 4px 14px rgba(25, 29, 34, 0.04);
+  max-width: 1040px;
+}
+.entete {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.entete .eyebrow {
+  margin: 0;
+}
+.menu {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+}
+.menu-lien {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: background-color 0.12s ease;
+}
+.menu-lien svg {
+  width: 17px;
+  height: 17px;
+}
+.menu-lien:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.menu-lien[aria-current="page"] {
+  background: var(--navy);
+  color: #efebe0;
+}
+.menu-lien:focus-visible,
+.deconnexion:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+.deconnexion {
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  padding: 8px 2px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.deconnexion:hover {
+  color: var(--ink);
+}
+.outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.app .action-btn,
+.app .chip {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  border-radius: 9px;
+}
+.app .action-btn {
+  padding: 7px 13px;
+  border-color: var(--line);
+  background-color: var(--surface);
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+.app .action-btn:hover:not(:disabled) {
+  border-color: var(--navy);
+  background-color: var(--paper);
+}
+.app .action-btn.primary {
+  background-color: var(--navy);
+  border-color: var(--navy);
+}
+.app .action-btn.primary:hover:not(:disabled) {
+  background-color: var(--navy-soft);
+}
+.app .action-btn.danger {
+  border-color: var(--brick);
+}
+.app .action-btn.danger:hover:not(:disabled) {
+  background-color: var(--brick);
+}
+.app .chip {
+  background-color: var(--surface);
+  border-color: var(--line-soft);
+}
+.app .chip.active {
+  background-color: var(--navy);
+  border-color: var(--navy);
+}
+.app .btn,
+.app .search,
+.app select,
+.app input[type="text"],
+.app input[type="email"],
+.app input[type="url"],
+.app input[type="date"],
+.app textarea,
+.app .close-btn {
+  border-radius: 9px;
+}
+
+.app .stats {
+  gap: 10px;
+  background: none;
+  border: 0;
+  margin-bottom: 18px;
+}
+.app .stat {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+}
+.app .card,
+.app .prospection-bloc,
+.app .nouvelles-offres {
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: var(--ombre);
+}
+.app .card {
+  overflow: hidden;
+}
+.app .prospection-bloc {
+  border-color: var(--line-soft);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.app .prospection-bloc > h3 {
+  font-family: var(--font-condensed);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.app .prospection-bloc > h3.ferme {
+  margin: 0;
+}
+.app .modal {
+  border-radius: 16px;
+}
+.titre-repliable {
+  display: flex;
+  width: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Une ligne posée sur le fond est une carte ; dans un bloc, un simple filet les sépare. */
+.app .prospection-ligne {
+  background: var(--surface);
+  border-radius: 12px;
+}
+.app .prospection-bloc .prospection-liste {
+  gap: 0;
+}
+.app .prospection-bloc .prospection-ligne {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0;
+  padding: 11px 0;
+}
+.app .prospection-bloc .prospection-ligne:first-child {
+  border-top: 0;
+}
+.app .prospection-bloc .prospection-ligne.due .prospection-titre::before,
+.app .prospection-bloc .prospection-ligne.ok .prospection-titre::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  vertical-align: 2px;
+  background: var(--amber);
+}
+.app .prospection-bloc .prospection-ligne.ok .prospection-titre::before {
+  background: var(--emerald);
+}
+.app .prospection-titre {
+  text-wrap: pretty;
+}
+.deux-lignes {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.app .prospection-bloc details summary {
+  font-size: 12.5px;
+}
+.app .prospection-bloc .prospection-actions {
+  gap: 8px;
+}
+.app .prospection-bloc .prospection-ligne .prospection-actions .action-btn {
+  flex: 0 0 auto;
+}
+
+.app .compteurs a.stat {
+  transition: border-color 0.12s ease;
+}
+.app .compteurs a.stat:hover {
+  background: var(--surface);
+  border-color: var(--navy);
+}
+.app .compteurs .ambre b {
+  color: var(--ambre-texte);
+}
+.app .compteurs .brique b {
+  color: var(--brick);
+}
+.app .compteurs .vert b {
+  color: var(--emerald);
+}
+.app .compteurs .bleu b {
+  color: var(--navy);
+}
+
+@media (max-width: 640px) {
+  /* Place pour la barre du bas. */
+  .wrap.app {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .entete {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .deconnexion {
+    min-height: 44px;
+  }
+  .menu {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    gap: 0;
+    padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+  .menu-lien {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 48px;
+    justify-content: center;
+    padding: 4px;
+    font-size: 11.5px;
+  }
+  .menu-lien svg {
+    width: 22px;
+    height: 22px;
+  }
+  .menu-lien[aria-current="page"] {
+    background: var(--paper);
+    color: var(--navy);
+  }
+  .outils {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .annulation {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .app .prospection-bloc {
+    padding: 14px;
+  }
+  .app .stat {
+    min-width: calc(50% - 5px);
+    padding: 10px 14px;
+  }
+}
+
+/* page « Offres » */
+.portee {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+}
+.portee button {
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.portee button[aria-pressed="true"] {
+  background: var(--navy);
+  color: #efebe0;
+}
+.portee button:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+.app .controls {
+  margin-bottom: 14px;
+  padding-bottom: 16px;
+}
+.app .controls .search {
+  flex-basis: 100%;
+}
+.app .search {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.filtres {
+  display: contents;
+}
+.app .filtres-bascule {
+  display: none;
+}
+.resume-liste {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.resume-liste b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.app .prospection-alerte {
+  color: var(--ambre-texte);
+  border-radius: 12px;
+}
+@media (max-width: 640px) {
+  .portee {
+    display: flex;
+  }
+  .portee button {
+    flex: 1;
+    min-height: 44px;
+    padding: 6px 8px;
+  }
+  .app .filtres-bascule {
+    display: inline-flex;
+    width: 100%;
+  }
+  .filtres {
+    display: none;
+  }
+  .filtres.ouverts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .panel,
+  .card {
+    transition: none;
   }
 }

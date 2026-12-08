@@ -11,6 +11,8 @@ export interface FiltresDashboard {
   localisation: string;
   notation: string;
   statut: string;
+  // « ciblees » : postes visés et récents ; « toutes » : tout le catalogue.
+  portee: string;
 }
 
 export const FILTRES_PAR_DEFAUT: FiltresDashboard = {
@@ -20,6 +22,7 @@ export const FILTRES_PAR_DEFAUT: FiltresDashboard = {
   localisation: "Toutes",
   notation: "Toutes",
   statut: "Toutes",
+  portee: "ciblees",
 };
 
 const CLE_STOCKAGE = "le-rayon:filtres:v1";
@@ -30,6 +33,7 @@ const VALEURS_AUTORISEES: Record<Exclude<keyof FiltresDashboard, "source">, stri
   localisation: ["Toutes", "Paris", "IDF"],
   notation: ["Toutes", "Notees", "NonNotees"],
   statut: ["Toutes", "Envoyees"],
+  portee: ["ciblees", "toutes"],
 };
 
 interface StockageMinimal {

@@ -4,18 +4,22 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formaterDateFr } from "@/lib/prospection/dates";
 import type { FicheEntretien } from "@/lib/prospection/fiche-entretien";
-import { entretiensRecents, mailsAFaire, type LigneCourrierBrute } from "@/lib/prospection/mails-a-faire";
+import { entretiensRecents, mailsAFaire, type Entretien, type LigneCourrierBrute, type MailAFaire } from "@/lib/prospection/mails-a-faire";
+import ListeRepliable from "@/components/ListeRepliable";
 
 // Deux blocs d'« Aujourd'hui » tirés du tri des mails de candidature : les invitations à un entretien (rangées dans
 // « Entretiens », étoilées) et les mails qui demandent une action de ta part. Lecture seule sur la boîte mail : ce
 // composant ne lit que la mémoire du tri, déjà en base.
-export default function MailsAFaire() {
+export default function MailsAFaire({ onComptes }: { onComptes?: (comptes: { entretiens: number; aFaire: number }) => void }) {
   const supabase = useMemo(() => createClient(), []);
   const [lignes, setLignes] = useState<(LigneCourrierBrute & { id: string })[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
   // Fiches d'entretien rédigées depuis l'ouverture de la page, et préparation en cours.
   const [fiches, setFiches] = useState<Record<string, FicheEntretien>>({});
   const [preparation, setPreparation] = useState<string | null>(null);
+  const [charge, setCharge] = useState(false);
+  // Dernier « Fait » ou « Terminé », pour pouvoir l'annuler.
+  const [annulable, setAnnulable] = useState<{ ids: string[]; libelle: string } | null>(null);
 
   const charger = useCallback(async () => {
     const depuis = new Date(Date.now() - 30 * 86_400_000).toISOString();
@@ -32,23 +36,40 @@ export default function MailsAFaire() {
     let res = await lire(`${colonnes}, fiche_entretien`);
     if (res.error) res = await lire(colonnes);
     // Colonnes absentes (migration 0027 pas encore appliquée) : on n'affiche simplement rien.
-    if (res.error) return;
-    setLignes((res.data ?? []) as unknown as (LigneCourrierBrute & { id: string })[]);
+    if (!res.error) setLignes((res.data ?? []) as unknown as (LigneCourrierBrute & { id: string })[]);
+    setCharge(true);
   }, [supabase]);
 
   useEffect(() => {
     charger();
   }, [charger]);
 
+  // Le message « Annuler » s'efface de lui-même.
+  useEffect(() => {
+    if (!annulable) return;
+    const t = setTimeout(() => setAnnulable(null), 8000);
+    return () => clearTimeout(t);
+  }, [annulable]);
+
   const aFaire = mailsAFaire(lignes);
   const entretiens = entretiensRecents(lignes);
+  const aVenir = entretiens.filter((e) => !e.passe);
+  const passes = entretiens.filter((e) => e.passe);
 
-  async function marquerFait(id: string | null) {
-    if (!id) return;
+  const nbAVenir = aVenir.length;
+  const nbAFaire = aFaire.length;
+  useEffect(() => {
+    if (charge) onComptes?.({ entretiens: nbAVenir, aFaire: nbAFaire });
+  }, [charge, nbAVenir, nbAFaire, onComptes]);
+
+  // « Fait » et « Terminé » ne touchent pas à la boîte mail : la ligne disparaît seulement d'ici.
+  async function marquer(ids: string[], date: string | null, libelle: string) {
+    if (ids.length === 0) return;
     setErreur(null);
-    const { error } = await supabase.from("courrier_candidatures").update({ action_faite_at: new Date().toISOString() }).eq("id", id);
-    if (error) setErreur(error.message);
-    else await charger();
+    const { error } = await supabase.from("courrier_candidatures").update({ action_faite_at: date }).in("id", ids);
+    if (error) return setErreur(error.message);
+    setAnnulable(date ? { ids, libelle } : null);
+    await charger();
   }
 
   async function preparerEntretien(id: string | null) {
@@ -67,68 +88,107 @@ export default function MailsAFaire() {
     }
   }
 
-  if (aFaire.length === 0 && entretiens.length === 0) return null;
+  const ligneEntretien = (e: Entretien) => (
+    <div key={e.id ?? e.sujet} className={`prospection-ligne${e.passe ? "" : " due"}`}>
+      <div className="prospection-titre">
+        {e.expediteur} — {e.sujet}
+      </div>
+      <div className="prospection-meta">
+        {[
+          e.jourRdv ? `Rendez-vous le ${formaterDateFr(e.jourRdv)}` : e.date ? `Reçu le ${formaterDateFr(e.date.slice(0, 10))}` : "",
+          e.ids.length > 1 ? `${e.ids.length} mails` : "",
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </div>
+      <ResumeCourt texte={e.resume} />
+      <FicheAffichee fiche={(e.id ? fiches[e.id] : undefined) ?? e.fiche} />
+      <div className="prospection-actions" style={{ marginTop: 8 }}>
+        {e.id && !e.passe && !(fiches[e.id] ?? e.fiche) && (
+          <button type="button" className="action-btn" disabled={preparation !== null} onClick={() => preparerEntretien(e.id)}>
+            {preparation === e.id ? "Préparation…" : "Préparer l'entretien"}
+          </button>
+        )}
+        <button type="button" className="action-btn" onClick={() => marquer(e.ids, new Date().toISOString(), "Entretien retiré de la liste.")}>
+          Terminé
+        </button>
+      </div>
+    </div>
+  );
+
+  const ligneMail = (m: MailAFaire, i: number) => (
+    <div key={m.id ?? i} className="prospection-ligne due">
+      <div className="prospection-titre">
+        {m.expediteur} — {m.action}
+      </div>
+      <div className="prospection-meta">
+        {m.sujet}
+        {m.date ? ` · reçu le ${formaterDateFr(m.date.slice(0, 10))}` : ""}
+      </div>
+      <div className="prospection-actions" style={{ marginTop: 8 }}>
+        {m.lien && (
+          <a href={m.lien} target="_blank" rel="noopener noreferrer" className="action-btn primary">
+            Ouvrir le lien
+          </a>
+        )}
+        <button type="button" className="action-btn" onClick={() => marquer(m.id ? [m.id] : [], new Date().toISOString(), "Mail marqué comme fait.")}>
+          Fait
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <>
-      {entretiens.length > 0 && (
-        <div className="prospection-bloc">
-          <h3>Entretiens ({entretiens.length})</h3>
-          {erreur && <p className="prospection-erreur">{erreur}</p>}
-          <div className="prospection-liste">
-            {entretiens.map((e, i) => (
-              <div key={`${e.sujet}-${i}`} className="prospection-ligne due">
-                <div className="prospection-titre">
-                  {e.expediteur} — {e.sujet}
-                </div>
-                <div className="prospection-meta">
-                  {e.date ? `Reçu le ${formaterDateFr(e.date.slice(0, 10))} · ` : ""}
-                  {e.resume} · dossier « Entretiens », étoilé
-                </div>
-                <FicheAffichee fiche={(e.id ? fiches[e.id] : undefined) ?? e.fiche} />
-                {e.id && !(fiches[e.id] ?? e.fiche) && (
-                  <div style={{ marginTop: 6 }}>
-                    <button type="button" className="action-btn" disabled={preparation !== null} onClick={() => preparerEntretien(e.id)}>
-                      {preparation === e.id ? "Préparation..." : "Préparer l'entretien"}
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      {erreur && <p className="prospection-erreur">{erreur}</p>}
+      <div role="status">
+        {annulable && (
+          <p className="prospection-info annulation">
+            {annulable.libelle}{" "}
+            <button type="button" className="prospection-link-btn" onClick={() => marquer(annulable.ids, null, "")}>
+              Annuler
+            </button>
+          </p>
+        )}
+      </div>
 
       {aFaire.length > 0 && (
-        <div className="prospection-bloc">
+        <section id="a-faire" className="prospection-bloc">
           <h3>À faire dans mes mails ({aFaire.length})</h3>
-          {erreur && <p className="prospection-erreur">{erreur}</p>}
-          <div className="prospection-liste">
-            {aFaire.map((m, i) => (
-              <div key={m.id ?? i} className="prospection-ligne due">
-                <div className="prospection-titre">
-                  {m.expediteur} — {m.action}
-                </div>
-                <div className="prospection-meta">
-                  {m.sujet}
-                  {m.date ? ` · reçu le ${formaterDateFr(m.date.slice(0, 10))}` : ""}
-                </div>
-                <div style={{ marginTop: 6, display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  {m.lien && (
-                    <a href={m.lien} target="_blank" rel="noopener noreferrer" className="action-btn primary">
-                      Ouvrir le lien
-                    </a>
-                  )}
-                  <button type="button" className="action-btn" onClick={() => marquerFait(m.id)}>
-                    Fait
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+          <ListeRepliable elements={aFaire} rendre={ligneMail} />
+        </section>
+      )}
+
+      {entretiens.length > 0 && (
+        <section id="entretiens" className="prospection-bloc">
+          <h3>Entretiens ({aVenir.length})</h3>
+          {aVenir.length === 0 && <p className="prospection-meta">Aucun rendez-vous à venir.</p>}
+          <ListeRepliable elements={aVenir} rendre={ligneEntretien} />
+          {passes.length > 0 && (
+            <details className="passes">
+              <summary>Passés ({passes.length})</summary>
+              <div className="prospection-liste">{passes.map(ligneEntretien)}</div>
+            </details>
+          )}
+        </section>
       )}
     </>
+  );
+}
+
+// Résumé limité à deux lignes, avec « Lire la suite » quand il est long.
+function ResumeCourt({ texte }: { texte: string }) {
+  const [entier, setEntier] = useState(false);
+  const long = texte.length > 130;
+  return (
+    <div className="resume">
+      <div className={`prospection-meta${long && !entier ? " deux-lignes" : ""}`}>{texte}</div>
+      {long && (
+        <button type="button" className="prospection-link-btn" aria-expanded={entier} onClick={() => setEntier((v) => !v)}>
+          {entier ? "Réduire" : "Lire la suite"}
+        </button>
+      )}
+    </div>
   );
 }
 

@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { OffreAvecDetails } from "@/types/dashboard";
 import type { Candidature } from "@/types/candidature";
@@ -18,7 +16,9 @@ import CandidatureTrackerModal from "./CandidatureTrackerModal";
 import AddOfferModal from "./AddOfferModal";
 import InsightsModal from "./InsightsModal";
 import NouvellesOffres from "./NouvellesOffres";
+import Navigation from "./Navigation";
 import { lireFiltresSauvegardes, sauvegarderFiltres } from "@/lib/filtres-storage";
+import { ciblageActif, depuisJours, JOURS_OFFRES_RECENTES, motifsSql, nbFiltresActifs } from "@/lib/offres-ciblees";
 
 type ActionEnCours = { offreId: string; type: "cv" | "lm" | "message" | "score" } | null;
 type Tri = "score-desc" | "score-asc" | "date-desc";
@@ -57,7 +57,6 @@ const DEBOUNCE_RECHERCHE_MS = 300;
 // candidatures (borné au nombre de candidatures suivies, pas au catalogue)
 // utilisent encore une requête directe avec jointure embarquée.
 export default function Dashboard() {
-  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
   const [rechercheInput, setRechercheInput] = useState("");
@@ -68,6 +67,10 @@ export default function Dashboard() {
   const [localisationFiltre, setLocalisationFiltre] = useState<FiltreLocalisation>("Toutes");
   const [notationFiltre, setNotationFiltre] = useState<FiltreNotation>("Toutes");
   const [statutFiltre, setStatutFiltre] = useState<FiltreStatut>("Toutes");
+  const [portee, setPortee] = useState<"ciblees" | "toutes">("ciblees");
+  // La fonction SQL de la vue ciblée (migration 0029) n'est peut-être pas encore installée.
+  const [ciblageIndisponible, setCiblageIndisponible] = useState(false);
+  const [filtresOuverts, setFiltresOuverts] = useState(false);
   // Les filtres mémorisés ne sont lus qu'après le montage (localStorage
   // n'existe pas côté serveur : les lire dans l'état initial créerait un
   // écart d'hydratation). Tant que ce n'est pas fait, on ne charge ni ne
@@ -112,7 +115,7 @@ export default function Dashboard() {
   // résultats.
   useEffect(() => {
     setPage(1);
-  }, [recherche, source, contrat, tri, localisationFiltre, notationFiltre, statutFiltre]);
+  }, [recherche, source, contrat, tri, localisationFiltre, notationFiltre, statutFiltre, portee]);
 
   useEffect(() => {
     const f = lireFiltresSauvegardes(window.localStorage);
@@ -122,6 +125,7 @@ export default function Dashboard() {
     setLocalisationFiltre(f.localisation as FiltreLocalisation);
     setNotationFiltre(f.notation as FiltreNotation);
     setStatutFiltre(f.statut as FiltreStatut);
+    setPortee(f.portee as "ciblees" | "toutes");
     setFiltresPrets(true);
   }, []);
 
@@ -134,12 +138,13 @@ export default function Dashboard() {
       localisation: localisationFiltre,
       notation: notationFiltre,
       statut: statutFiltre,
+      portee,
     });
-  }, [filtresPrets, source, contrat, tri, localisationFiltre, notationFiltre, statutFiltre]);
+  }, [filtresPrets, source, contrat, tri, localisationFiltre, notationFiltre, statutFiltre, portee]);
 
   const chargerPage = useCallback(async () => {
     setChargementListe(true);
-    const { data, error } = await supabase.rpc("offres_filtrees", {
+    const parametres = {
       p_recherche: recherche,
       p_source: source,
       p_contrat: contrat,
@@ -149,7 +154,20 @@ export default function Dashboard() {
       p_tri: tri,
       p_page: page,
       p_taille_page: TAILLE_PAGE,
-    });
+    };
+    let reponse = null;
+    if (ciblageActif(portee, recherche, statutFiltre)) {
+      const { inclure, exclure } = motifsSql();
+      const ciblee = await supabase.rpc("offres_filtrees_v2", {
+        ...parametres,
+        p_inclure: inclure,
+        p_exclure: exclure,
+        p_depuis: depuisJours(JOURS_OFFRES_RECENTES),
+      });
+      setCiblageIndisponible(Boolean(ciblee.error));
+      if (!ciblee.error) reponse = ciblee;
+    }
+    const { data, error } = reponse ?? (await supabase.rpc("offres_filtrees", parametres));
     if (error) {
       setErreur(error.message);
       setChargementListe(false);
@@ -214,7 +232,7 @@ export default function Dashboard() {
       })),
     );
     setChargementListe(false);
-  }, [supabase, recherche, source, contrat, localisationFiltre, notationFiltre, statutFiltre, tri, page]);
+  }, [supabase, recherche, source, contrat, localisationFiltre, notationFiltre, statutFiltre, tri, page, portee]);
 
   const chargerStats = useCallback(async () => {
     const { data, error } = await supabase.rpc("offres_stats");
@@ -302,6 +320,9 @@ export default function Dashboard() {
     if (suiviOuvert) await chargerCandidaturesSuivies();
   }
 
+  const vueCiblee = ciblageActif(portee, recherche, statutFiltre) && !ciblageIndisponible;
+  const filtresActifs = nbFiltresActifs({ source, contrat, tri, localisation: localisationFiltre, notation: notationFiltre, statut: statutFiltre, portee });
+
   const sourcesDisponibles = useMemo(() => ["Toutes", ...stats.sources], [stats.sources]);
 
   const nbPages = Math.max(1, Math.ceil(totalCount / TAILLE_PAGE));
@@ -341,6 +362,8 @@ export default function Dashboard() {
     setLocalisationFiltre("Toutes");
     setNotationFiltre("Toutes");
     setStatutFiltre("Toutes");
+    setPortee("ciblees");
+    setFiltresOuverts(false);
     setPage(1);
     setOffreSelectionneeId(null);
     setAvertissements([]);
@@ -459,50 +482,23 @@ export default function Dashboard() {
     }
   }
 
-  async function deconnexion() {
-    await supabase.auth.signOut();
-    router.push("/login");
-    router.refresh();
-  }
-
   return (
-    <div className="wrap">
-      <div className="top-row">
-        <div>
-          <h1 className="brand-title">
-            <button
-              type="button"
-              className="brand-link"
-              onClick={reinitialiserAccueil}
-              aria-label="Le Rayon — retour à l'accueil"
-            >
-              Le Rayon
-            </button>
-          </h1>
-        </div>
-        <div className="top-actions">
-          <button className="action-btn" onClick={() => setModalAjoutOuvert(true)}>
-            + Ajouter une offre
-          </button>
-          <button className="action-btn primary" onClick={synchroniser} disabled={syncEnCours}>
-            {syncEnCours ? "Synchronisation..." : "Synchroniser"}
-          </button>
-          <button className="action-btn" onClick={() => setSuiviOuvert(true)}>
-            Suivi des candidatures
-          </button>
-          <button className="action-btn" onClick={() => setInsightsOuvert(true)}>
-            Insights
-          </button>
-          <Link href="/aujourdhui" className="action-btn">
-            Aujourd&apos;hui
-          </Link>
-          <Link href="/prospection" className="action-btn">
-            Prospection
-          </Link>
-          <button className="action-btn" onClick={deconnexion}>
-            Déconnexion
-          </button>
-        </div>
+    <div className="wrap app">
+      <Navigation sousTitre="Offres" onMarque={reinitialiserAccueil} />
+
+      <div className="outils">
+        <button type="button" className="action-btn primary" onClick={synchroniser} disabled={syncEnCours}>
+          {syncEnCours ? "Synchronisation…" : "Synchroniser"}
+        </button>
+        <button type="button" className="action-btn" onClick={() => setModalAjoutOuvert(true)}>
+          + Ajouter une offre
+        </button>
+        <button type="button" className="action-btn" onClick={() => setSuiviOuvert(true)}>
+          Suivi des candidatures
+        </button>
+        <button type="button" className="action-btn" onClick={() => setInsightsOuvert(true)}>
+          Insights
+        </button>
       </div>
 
       {erreur && (
@@ -511,117 +507,121 @@ export default function Dashboard() {
         </p>
       )}
 
-      <div className="stats">
-        <div className="stat">
-          <b>{stats.total}</b>
-          <span>Offres suivies</span>
-        </div>
-        <div className="stat">
-          <b>{stats.fortes}</b>
-          <span>Fortes correspondances</span>
-        </div>
-        <div className="stat">
-          <b>{stats.moyenne}%</b>
-          <span>Score moyen</span>
-        </div>
-        <div className="stat">
-          <b>{stats.documentsPrets}</b>
-          <span>Documents prêts</span>
-        </div>
-      </div>
-
       <NouvellesOffres onOuvrirOffre={(offreId) => setOffreSelectionneeId(offreId)} />
+
+      <div className="portee" role="group" aria-label="Offres affichées">
+        <button type="button" aria-pressed={portee === "ciblees"} onClick={() => setPortee("ciblees")}>
+          Mes postes ciblés
+        </button>
+        <button type="button" aria-pressed={portee === "toutes"} onClick={() => setPortee("toutes")}>
+          Toutes les offres
+        </button>
+      </div>
 
       <div className="controls">
         <input
           className="search"
-          type="text"
+          type="search"
+          aria-label="Rechercher un poste ou une entreprise"
           placeholder="Rechercher un poste ou une entreprise…"
           value={rechercheInput}
           onChange={(e) => setRechercheInput(e.target.value)}
         />
-        <select value={tri} onChange={(e) => setTri(e.target.value as Tri)}>
-          <option value="score-desc">Trier : score décroissant</option>
-          <option value="score-asc">Trier : score croissant</option>
-          <option value="date-desc">Trier : plus récentes</option>
-        </select>
-        <select
-          value={localisationFiltre}
-          onChange={(e) => setLocalisationFiltre(e.target.value as FiltreLocalisation)}
-        >
-          <option value="Toutes">Localisation : toutes (IDF)</option>
-          <option value="Paris">Paris intra-muros</option>
-          <option value="IDF">IDF hors Paris</option>
-        </select>
-        <div className="filter-group">
-          <span className="filter-group-label">Source</span>
-          <div className="chip-row">
-            {sourcesDisponibles.map((s) => (
-              <button
-                key={s}
-                type="button"
-                className={`chip ${source === s ? "active" : ""}`}
-                onClick={() => setSource(s)}
-              >
-                {s === "Toutes" ? "Toutes" : libelleSource(s)}
-              </button>
-            ))}
+        <button type="button" className="action-btn filtres-bascule" aria-expanded={filtresOuverts} onClick={() => setFiltresOuverts((o) => !o)}>
+          {filtresOuverts ? "Masquer les filtres" : `Filtres${filtresActifs ? ` (${filtresActifs})` : ""}`}
+        </button>
+        <div className={`filtres${filtresOuverts ? " ouverts" : ""}`}>
+          <select aria-label="Trier les offres" value={tri} onChange={(e) => setTri(e.target.value as Tri)}>
+            <option value="score-desc">Trier : score décroissant</option>
+            <option value="score-asc">Trier : score croissant</option>
+            <option value="date-desc">Trier : plus récentes</option>
+          </select>
+          <select aria-label="Localisation" value={localisationFiltre} onChange={(e) => setLocalisationFiltre(e.target.value as FiltreLocalisation)}>
+            <option value="Toutes">Localisation : toutes (IDF)</option>
+            <option value="Paris">Paris intra-muros</option>
+            <option value="IDF">IDF hors Paris</option>
+          </select>
+          <div className="filter-group">
+            <span className="filter-group-label">Source</span>
+            <div className="chip-row">
+              {sourcesDisponibles.map((s) => (
+                <button key={s} type="button" aria-pressed={source === s} className={`chip ${source === s ? "active" : ""}`} onClick={() => setSource(s)}>
+                  {s === "Toutes" ? "Toutes" : libelleSource(s)}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="filter-group">
-          <span className="filter-group-label">Contrat</span>
-          <div className="chip-row">
-            {(["Toutes", "CDI", "CDD", "Alternance", "Stage", "Autre"] as const).map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={`chip ${contrat === c ? "active" : ""}`}
-                onClick={() => setContrat(c)}
-              >
-                {c}
-              </button>
-            ))}
+          <div className="filter-group">
+            <span className="filter-group-label">Contrat</span>
+            <div className="chip-row">
+              {(["Toutes", "CDI", "CDD", "Alternance", "Stage", "Autre"] as const).map((c) => (
+                <button key={c} type="button" aria-pressed={contrat === c} className={`chip ${contrat === c ? "active" : ""}`} onClick={() => setContrat(c)}>
+                  {c}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="filter-group">
-          <span className="filter-group-label">Statut</span>
-          <div className="chip-row">
-            {(
-              [
-                { valeur: "Toutes", libelle: "Notation : toutes" },
-                { valeur: "NonNotees", libelle: `Non notées (${stats.nonNotees})` },
-                { valeur: "Notees", libelle: "Notées" },
-              ] as const
-            ).map(({ valeur, libelle }) => (
-              <button
-                key={valeur}
-                type="button"
-                className={`chip ${notationFiltre === valeur ? "active" : ""}`}
-                onClick={() => setNotationFiltre(valeur)}
-              >
-                {libelle}
-              </button>
-            ))}
+          <div className="filter-group">
+            <span className="filter-group-label">Candidature</span>
+            <div className="chip-row">
+              {(
+                [
+                  { valeur: "Toutes", libelle: "À traiter" },
+                  { valeur: "Envoyees", libelle: `Envoyées (${stats.envoyees})` },
+                ] as const
+              ).map(({ valeur, libelle }) => (
+                <button
+                  key={valeur}
+                  type="button"
+                  aria-pressed={statutFiltre === valeur}
+                  className={`chip ${statutFiltre === valeur ? "active" : ""}`}
+                  onClick={() => setStatutFiltre(valeur)}
+                >
+                  {libelle}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="chip-row">
-            {(
-              [
-                { valeur: "Toutes", libelle: "Statut : à traiter" },
-                { valeur: "Envoyees", libelle: `Envoyées (${stats.envoyees})` },
-              ] as const
-            ).map(({ valeur, libelle }) => (
-              <button
-                key={valeur}
-                type="button"
-                className={`chip ${statutFiltre === valeur ? "active" : ""}`}
-                onClick={() => setStatutFiltre(valeur)}
-              >
-                {libelle}
-              </button>
-            ))}
+          <div className="filter-group">
+            <span className="filter-group-label">Notation</span>
+            <div className="chip-row">
+              {(
+                [
+                  { valeur: "Toutes", libelle: "Toutes" },
+                  { valeur: "Notees", libelle: "Notées" },
+                  { valeur: "NonNotees", libelle: "Non notées" },
+                ] as const
+              ).map(({ valeur, libelle }) => (
+                <button
+                  key={valeur}
+                  type="button"
+                  aria-pressed={notationFiltre === valeur}
+                  className={`chip ${notationFiltre === valeur ? "active" : ""}`}
+                  onClick={() => setNotationFiltre(valeur)}
+                >
+                  {libelle}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
+
+      <p className="resume-liste" role="status">
+        {chargementListe ? (
+          "Chargement…"
+        ) : (
+          <>
+            <b>{totalCount.toLocaleString("fr-FR")}</b> offre{totalCount > 1 ? "s" : ""}
+            {vueCiblee ? ` ciblée${totalCount > 1 ? "s" : ""} publiée${totalCount > 1 ? "s" : ""} ces ${JOURS_OFFRES_RECENTES} derniers jours` : ""}
+          </>
+        )}
+      </p>
+      {ciblageIndisponible && portee === "ciblees" && (
+        <p className="prospection-alerte">
+          La vue « Mes postes ciblés » n&apos;est pas encore installée dans la base (fichier 0029_offres_ciblees.sql à coller dans Supabase) : toutes les offres sont affichées.
+        </p>
+      )}
 
       {!chargementListe && offresPage.length === 0 ? (
         <div className="empty">Aucune offre ne correspond à ces filtres.</div>
