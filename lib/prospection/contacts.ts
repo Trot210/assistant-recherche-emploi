@@ -8,6 +8,9 @@ const POSTES_PROCHES: Record<string, RegExp> = {
   Acheteur: /achat|ach(e|è)teur|purchas|buyer|procurement/i,
   "Business Developer": /business develop|commerc|sales|key account/i,
   "Key Account Manager": /key account|\bkam\b|commerc|sales/i,
+  "Account Manager": /account|commerc|sales/i,
+  "Customer Success Manager": /customer|client|success/i,
+  "Sales Development Representative": /sales|commerc|business develop|revenue|growth/i,
   Consultant: /consult|conseil/i,
 };
 

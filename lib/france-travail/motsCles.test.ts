@@ -35,6 +35,12 @@ describe("selectionnerLotMotsCles", () => {
     }
   });
 
+  it("interroge aussi les postes business et tech", () => {
+    for (const mots of ["business developer", "account manager", "customer success", "ingénieur commercial", "SaaS", "sales development representative", "account executive", "inside sales"]) {
+      expect(TOUS_MOTS_CLES, mots).toContain(mots);
+    }
+  });
+
   it("couvre la liste réelle des mots-clés sur un cycle complet", () => {
     const nbLots = Math.ceil(TOUS_MOTS_CLES.length / TAILLE_LOT_MOTS_CLES);
     const vus = new Set<string>();

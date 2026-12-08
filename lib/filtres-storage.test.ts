@@ -56,5 +56,7 @@ describe("portée de la liste", () => {
     const stockage = faux();
     sauvegarderFiltres(stockage, { ...FILTRES_PAR_DEFAUT, portee: "toutes" });
     expect(lireFiltresSauvegardes(stockage).portee).toBe("toutes");
+    sauvegarderFiltres(stockage, { ...FILTRES_PAR_DEFAUT, portee: "business" });
+    expect(lireFiltresSauvegardes(stockage).portee).toBe("business");
   });
 });

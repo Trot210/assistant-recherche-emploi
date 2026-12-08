@@ -103,3 +103,13 @@ describe("pertinenceContact", () => {
     expect(choisirMeilleurContact([rh, marketing], "Category Manager")?.id).toBe("mk");
   });
 });
+
+describe("postes business et tech", () => {
+  const score = (posteContact: string, vise: string) => pertinenceContact(contact({ poste: posteContact }), vise).score;
+
+  it("préfère le responsable de la fonction visée", () => {
+    expect(score("Head of Customer Success", "Customer Success Manager")).toBeGreaterThan(score("Directeur marketing", "Customer Success Manager"));
+    expect(score("Head of Sales", "Account Manager")).toBeGreaterThan(score("Directeur marketing", "Account Manager"));
+    expect(score("Head of Sales Development", "Sales Development Representative")).toBeGreaterThan(score("Directeur marketing", "Sales Development Representative"));
+  });
+});

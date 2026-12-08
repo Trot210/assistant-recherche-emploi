@@ -11,7 +11,8 @@ export interface FiltresDashboard {
   localisation: string;
   notation: string;
   statut: string;
-  // « ciblees » : postes visés et récents ; « toutes » : tout le catalogue.
+  // « ciblees » : postes visés et récents ; « business » : vente et relation client, récentes ;
+  // « toutes » : tout le catalogue.
   portee: string;
 }
 
@@ -33,7 +34,7 @@ const VALEURS_AUTORISEES: Record<Exclude<keyof FiltresDashboard, "source">, stri
   localisation: ["Toutes", "Paris", "IDF"],
   notation: ["Toutes", "Notees", "NonNotees"],
   statut: ["Toutes", "Envoyees"],
-  portee: ["ciblees", "toutes"],
+  portee: ["ciblees", "business", "toutes"],
 };
 
 interface StockageMinimal {

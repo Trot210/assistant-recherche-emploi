@@ -67,7 +67,7 @@ export default function Dashboard() {
   const [localisationFiltre, setLocalisationFiltre] = useState<FiltreLocalisation>("Toutes");
   const [notationFiltre, setNotationFiltre] = useState<FiltreNotation>("Toutes");
   const [statutFiltre, setStatutFiltre] = useState<FiltreStatut>("Toutes");
-  const [portee, setPortee] = useState<"ciblees" | "toutes">("ciblees");
+  const [portee, setPortee] = useState<"ciblees" | "business" | "toutes">("ciblees");
   // La fonction SQL de la vue ciblée (migration 0029) n'est peut-être pas encore installée.
   const [ciblageIndisponible, setCiblageIndisponible] = useState(false);
   const [filtresOuverts, setFiltresOuverts] = useState(false);
@@ -125,7 +125,7 @@ export default function Dashboard() {
     setLocalisationFiltre(f.localisation as FiltreLocalisation);
     setNotationFiltre(f.notation as FiltreNotation);
     setStatutFiltre(f.statut as FiltreStatut);
-    setPortee(f.portee as "ciblees" | "toutes");
+    setPortee(f.portee as "ciblees" | "business" | "toutes");
     setFiltresPrets(true);
   }, []);
 
@@ -157,7 +157,7 @@ export default function Dashboard() {
     };
     let reponse = null;
     if (ciblageActif(portee, recherche, statutFiltre)) {
-      const { inclure, exclure } = motifsSql();
+      const { inclure, exclure } = motifsSql(portee);
       const ciblee = await supabase.rpc("offres_filtrees_v2", {
         ...parametres,
         p_inclure: inclure,
@@ -513,6 +513,9 @@ export default function Dashboard() {
         <button type="button" aria-pressed={portee === "ciblees"} onClick={() => setPortee("ciblees")}>
           Mes postes ciblés
         </button>
+        <button type="button" aria-pressed={portee === "business"} onClick={() => setPortee("business")}>
+          Business et tech
+        </button>
         <button type="button" aria-pressed={portee === "toutes"} onClick={() => setPortee("toutes")}>
           Toutes les offres
         </button>
@@ -613,13 +616,13 @@ export default function Dashboard() {
         ) : (
           <>
             <b>{totalCount.toLocaleString("fr-FR")}</b> offre{totalCount > 1 ? "s" : ""}
-            {vueCiblee ? ` ciblée${totalCount > 1 ? "s" : ""} publiée${totalCount > 1 ? "s" : ""} ces ${JOURS_OFFRES_RECENTES} derniers jours` : ""}
+            {vueCiblee ? ` ${portee === "business" ? "business et tech" : `ciblée${totalCount > 1 ? "s" : ""}`} publiée${totalCount > 1 ? "s" : ""} ces ${JOURS_OFFRES_RECENTES} derniers jours` : ""}
           </>
         )}
       </p>
-      {ciblageIndisponible && portee === "ciblees" && (
+      {ciblageIndisponible && portee !== "toutes" && (
         <p className="prospection-alerte">
-          La vue « Mes postes ciblés » n&apos;est pas encore installée dans la base (fichier 0029_offres_ciblees.sql à coller dans Supabase) : toutes les offres sont affichées.
+          Cette vue n&apos;est pas encore installée dans la base (fichier 0029_offres_ciblees.sql à coller dans Supabase) : toutes les offres sont affichées.
         </p>
       )}
 

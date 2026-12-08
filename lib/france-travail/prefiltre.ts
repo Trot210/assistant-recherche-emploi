@@ -66,7 +66,7 @@ export const MOTIFS_HORS_CIBLE: RegExp[] = [
   /\bcoiffeu\w+/,
 ];
 
-function normaliser(texte: string): string {
+export function normaliserTitre(texte: string): string {
   return texte
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -76,6 +76,6 @@ function normaliser(texte: string): string {
 }
 
 export function estOffreHorsCible(titre: string): boolean {
-  const normalise = normaliser(titre);
+  const normalise = normaliserTitre(titre);
   return MOTIFS_HORS_CIBLE.some((motif) => motif.test(normalise));
 }

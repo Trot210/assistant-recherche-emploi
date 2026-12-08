@@ -1,4 +1,5 @@
 import { estOffreHorsCible } from "@/lib/france-travail/prefiltre";
+import { posteBusiness } from "@/lib/offres-business";
 
 // Avant d'écrire à une entreprise, on cherche si elle a déjà publié une offre qui
 // correspond à la candidature : écrire à froid à une entreprise qui recrute
@@ -97,7 +98,7 @@ export function dedoublonnerOffres(offres: OffreTrouvee[]): OffreTrouvee[] {
 // Offres de la liste qui concernent l'entreprise et un poste visé, les plus
 // récentes d'abord.
 export function selectionnerOffres(nomEntreprise: string, offres: OffreTrouvee[]): OffreTrouvee[] {
-  return dedoublonnerOffres(offres.filter((o) => memeEntreprise(nomEntreprise, o.employeur) && offrePertinente(o.titre))).sort((a, b) =>
+  return dedoublonnerOffres(offres.filter((o) => memeEntreprise(nomEntreprise, o.employeur) && (offrePertinente(o.titre) || posteBusiness(o.titre)))).sort((a, b) =>
     (a.date ?? "") < (b.date ?? "") ? 1 : -1,
   );
 }

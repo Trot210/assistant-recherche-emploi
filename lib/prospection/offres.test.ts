@@ -167,6 +167,11 @@ describe("selectionnerOffres", () => {
     expect(retenues.map((o) => o.lien)).toEqual(["b", "a"]);
   });
 
+  it("signale aussi les offres business et tech de l'entreprise", () => {
+    const liste = [offre({ titre: "Customer Success Manager", lien: "e" })];
+    expect(selectionnerOffres("OPELLA HEALTHCARE FRANCE SAS", liste).map((o) => o.lien)).toEqual(["e"]);
+  });
+
   it("dédoublonne sur le titre et l'employeur quand il n'y a pas de lien", () => {
     const memeTitre = [offre({ lien: null }), offre({ lien: null, titre: "category manager h/f" })];
     expect(dedoublonnerOffres(memeTitre)).toHaveLength(1);

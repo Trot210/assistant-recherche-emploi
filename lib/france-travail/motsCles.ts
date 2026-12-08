@@ -42,14 +42,21 @@ export const TOUS_MOTS_CLES = [
   "pricing",
   "analyste commercial",
   "retail media",
+  // Business et tech : voir lib/offres-business.ts.
+  "customer success",
+  "ingénieur commercial",
+  "SaaS",
+  "sales development representative",
+  "account executive",
+  "inside sales",
 ];
 
 // La liste complète est trop longue pour tenir dans une seule invocation
-// (39 mots-clés × 8 départements ≈ 310 requêtes, bien au-delà de ce que
+// (45 mots-clés × 8 départements = 360 requêtes, bien au-delà de ce que
 // maxDuration=60 permet face au rate-limit France Travail) : chaque appel
 // ne traite qu'un lot, choisi par rotation déterministe sur l'horloge —
 // pas d'état à stocker, la synchro (toutes les 20 min) couvre l'ensemble
-// des mots-clés en moins de deux heures.
+// des mots-clés en deux heures environ.
 export const TAILLE_LOT_MOTS_CLES = 8;
 
 export function selectionnerLotMotsCles(

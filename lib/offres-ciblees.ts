@@ -1,4 +1,5 @@
 import { MOTIFS_HORS_CIBLE } from "@/lib/france-travail/prefiltre";
+import { MOTIFS_HORS_BUSINESS, TITRE_BUSINESS } from "@/lib/offres-business";
 import type { FiltresDashboard } from "@/lib/filtres-storage";
 import { TITRE_CIBLE } from "@/lib/prospection/offres";
 
@@ -10,7 +11,7 @@ export const JOURS_OFFRES_RECENTES = 45;
 
 // Une recherche, ou la liste des candidatures envoyées, porte sur tout le catalogue.
 export function ciblageActif(portee: string, recherche: string, statut: string): boolean {
-  return portee === "ciblees" && recherche.trim() === "" && statut !== "Envoyees";
+  return portee !== "toutes" && recherche.trim() === "" && statut !== "Envoyees";
 }
 
 export function depuisJours(jours: number, maintenant = new Date()): string {
@@ -19,11 +20,13 @@ export function depuisJours(jours: number, maintenant = new Date()): string {
 
 // Les règles du site, écrites pour PostgreSQL (qui note « \y » la limite de mot). Une seule source de vérité :
 // la base reçoit les motifs en paramètres (voir supabase/migrations/0029_offres_ciblees.sql).
-export function motifsSql(): { inclure: string; exclure: string } {
+export function motifsSql(portee = "ciblees"): { inclure: string; exclure: string } {
   const enSql = (source: string) => source.replace(/\\b/g, "\\y");
+  const business = portee === "business";
+  const exclusions = business ? [...MOTIFS_HORS_CIBLE, ...MOTIFS_HORS_BUSINESS] : MOTIFS_HORS_CIBLE;
   return {
-    inclure: enSql(TITRE_CIBLE.source),
-    exclure: enSql(MOTIFS_HORS_CIBLE.map((m) => m.source).join("|")),
+    inclure: enSql((business ? TITRE_BUSINESS : TITRE_CIBLE).source),
+    exclure: enSql(exclusions.map((m) => m.source).join("|")),
   };
 }
 

@@ -145,6 +145,8 @@ describe("secteurPourNaf", () => {
   it("retrouve le secteur d'un code d'activité connu", () => {
     expect(secteurPourNaf("47.11F")?.id).toBe("gms");
     expect(secteurPourNaf("10.51C")?.id).toBe("agroalimentaire");
+    expect(secteurPourNaf("58.29C")?.id).toBe("tech-saas");
+    expect(secteurPourNaf("62.01Z")?.id).toBe("tech-saas");
   });
 
   it("renvoie null pour un code hors secteurs (centrale d'achat classée autrement) ou absent", () => {

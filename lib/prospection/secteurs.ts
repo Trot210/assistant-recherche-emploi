@@ -71,6 +71,12 @@ export const SECTEURS_CIBLES: SecteurCible[] = [
     codesNaf: ["27.51Z", "46.43Z", "32.30Z", "32.40Z", "46.49Z"],
   },
   {
+    // Éditeurs de logiciels, programmation, données et hébergement : le SaaS et l'IA s'y trouvent.
+    id: "tech-saas",
+    libelle: "Tech, logiciels, SaaS et IA",
+    codesNaf: ["58.29A", "58.29B", "58.29C", "62.01Z", "63.11Z"],
+  },
+  {
     id: "sieges",
     libelle: "Sièges de groupes (mot-clé requis)",
     codesNaf: ["70.10Z"],
@@ -85,6 +91,9 @@ export const POSTES_CIBLES = [
   "Acheteur",
   "Business Developer",
   "Key Account Manager",
+  "Account Manager",
+  "Customer Success Manager",
+  "Sales Development Representative",
   "Consultant",
 ] as const;
 
