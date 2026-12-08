@@ -79,7 +79,7 @@ export default function OffresEntreprise({
 
       <div className="prospection-actions">
         <button className="action-btn" onClick={onVerifier} disabled={enCours}>
-          {enCours ? "Recherche..." : verification ? "Revérifier les offres" : "Chercher les offres publiées"}
+          {enCours ? "Recherche…" : verification ? "Revérifier les offres" : "Chercher les offres publiées"}
         </button>
         {bloquant && (
           <button className="action-btn primary" onClick={onEcrireQuandMeme} disabled={enCours}>

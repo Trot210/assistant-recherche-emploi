@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Fenetre from "./Fenetre";
 import type { OffreAvecDetails } from "@/types/dashboard";
 import {
   paletteScore,
@@ -48,16 +49,7 @@ export default function OfferPanel({
   const cvPret = Boolean(offre.candidature?.cv_genere_url);
   const lettrePrete = Boolean(offre.candidature?.lm_generee_url);
   const [copie, setCopie] = useState(false);
-  const dialogue = useRef<HTMLDialogElement>(null);
   const controle = useRef<HTMLDivElement>(null);
-
-  // Fenêtre modale native : le clavier reste dans la fiche, la page derrière est inerte
-  // et le focus revient à sa place à la fermeture (effet « layout » : la fenêtre est encore là).
-  useLayoutEffect(() => {
-    const d = dialogue.current;
-    d?.showModal();
-    return () => d?.close();
-  }, []);
 
   useEffect(() => {
     if (avertissements.length > 0) controle.current?.scrollIntoView({ block: "nearest" });
@@ -71,17 +63,7 @@ export default function OfferPanel({
   }
 
   return (
-    <dialog
-      ref={dialogue}
-      className="fiche"
-      aria-labelledby="fiche-titre"
-      onCancel={(e) => {
-        e.preventDefault();
-        onFermer();
-      }}
-      // Un clic sur le fond assombri vise la fenêtre elle-même ; son contenu la remplit entièrement.
-      onClick={(e) => e.target === e.currentTarget && onFermer()}
-    >
+    <Fenetre className="fiche" titreId="fiche-titre" onFermer={onFermer}>
       <button type="button" className="close-btn" onClick={onFermer} aria-label="Fermer">
         ✕
       </button>
@@ -263,6 +245,6 @@ export default function OfferPanel({
           </button>
         )}
       </div>
-    </dialog>
+    </Fenetre>
   );
 }

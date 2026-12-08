@@ -55,7 +55,7 @@ function Emplacement({
       </div>
       <div className="prospection-actions">
         {cv ? (
-          <span style={{ fontSize: 13.5 }}>
+          <span style={{ fontSize: "var(--t-m)" }}>
             {cv.nomFichier}
             {cv.taille ? ` (${Math.round(cv.taille / 1024)} Ko)` : ""}
             {cv.url && (
@@ -71,7 +71,7 @@ function Emplacement({
           <span className="prospection-erreur">Aucun CV enregistré : ajoute ton PDF pour pouvoir envoyer.</span>
         )}
         <button className="action-btn" onClick={() => champ.current?.click()} disabled={envoi}>
-          {envoi ? "Envoi..." : cv ? "Remplacer" : "Ajouter (PDF)"}
+          {envoi ? "Envoi…" : cv ? "Remplacer" : "Ajouter (PDF)"}
         </button>
         <input
           ref={champ}

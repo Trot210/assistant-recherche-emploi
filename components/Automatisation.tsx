@@ -212,7 +212,7 @@ export default function Automatisation() {
         M&apos;envoyer le récapitulatif par e-mail (seulement s&apos;il y a quelque chose à faire)
       </label>
       <button className="action-btn" style={{ marginTop: 10 }} onClick={voirApercu} disabled={enCours}>
-        {enCours ? "Calcul..." : "Voir l'aperçu du récapitulatif"}
+        {enCours ? "Calcul…" : "Voir l'aperçu du récapitulatif"}
       </button>
       {erreur && <p className="prospection-erreur" style={{ marginTop: 8 }}>{erreur}</p>}
       <div style={{ marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--line)" }}>
@@ -224,11 +224,11 @@ export default function Automatisation() {
         </p>
         <div className="prospection-actions">
           <button className="action-btn" onClick={() => classer(true)} disabled={classementEnCours}>
-            {classementEnCours && !classement ? "Lecture de la boîte..." : "Voir ce qui serait classé"}
+            {classementEnCours && !classement ? "Lecture de la boîte…" : "Voir ce qui serait classé"}
           </button>
           {classement?.apercu && (classement.nbRecus > 0 || (classement.nbRecaps ?? 0) > 0 || classement.nbEnvoyes > 0) && (
             <button className="action-btn primary" onClick={() => classer(false)} disabled={classementEnCours}>
-              {classementEnCours ? "Classement..." : `Classer maintenant (${classement.nbEnvoyes} envoyé(s), ${classement.nbRecus} réponse(s), ${classement.nbRecaps ?? 0} récapitulatif(s))`}
+              {classementEnCours ? "Classement…" : `Classer maintenant (${classement.nbEnvoyes} envoyé(s), ${classement.nbRecus} réponse(s), ${classement.nbRecaps ?? 0} récapitulatif(s))`}
             </button>
           )}
         </div>
@@ -282,7 +282,7 @@ export default function Automatisation() {
         </label>
         <div className="prospection-actions">
           <button className="action-btn" onClick={() => trierCourrier("analyser")} disabled={courrierEnCours}>
-            {courrierEnCours ? "Lecture en cours..." : courrier ? "Lire la suite" : "Lire mes mails de candidature"}
+            {courrierEnCours ? "Lecture en cours…" : courrier ? "Lire la suite" : "Lire mes mails de candidature"}
           </button>
           {courrier?.aRanger && courrier.aRanger.attente + courrier.aRanger.refus + courrier.aRanger.entretiens > 0 && (
             <button className="action-btn primary" onClick={() => trierCourrier("ranger")} disabled={courrierEnCours}>
@@ -331,11 +331,11 @@ export default function Automatisation() {
         </label>
         <div className="prospection-actions" style={{ marginTop: 8 }}>
           <button className="action-btn" onClick={() => nettoyer(true)} disabled={nettoyageEnCours}>
-            {nettoyageEnCours && !nettoyage ? "Lecture..." : "Voir ce qui serait nettoyé"}
+            {nettoyageEnCours && !nettoyage ? "Lecture…" : "Voir ce qui serait nettoyé"}
           </button>
           {nettoyage?.apercu && nettoyage.lignes.length > 0 && (
             <button className="action-btn danger" onClick={() => nettoyer(false)} disabled={nettoyageEnCours}>
-              {nettoyageEnCours ? "Nettoyage..." : `Nettoyer maintenant (${nettoyage.lignes.length})`}
+              {nettoyageEnCours ? "Nettoyage…" : `Nettoyer maintenant (${nettoyage.lignes.length})`}
             </button>
           )}
         </div>

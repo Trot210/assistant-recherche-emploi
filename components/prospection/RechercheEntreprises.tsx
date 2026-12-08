@@ -222,7 +222,7 @@ export default function RechercheEntreprises({ userId, onImportees }: Props) {
               </select>
             </div>
             <button className="action-btn primary" onClick={() => rechercher(1)} disabled={enCours || !terme.trim()}>
-              {enCours ? "Recherche..." : "Rechercher"}
+              {enCours ? "Recherche…" : "Rechercher"}
             </button>
           </div>
         </>
@@ -276,7 +276,7 @@ export default function RechercheEntreprises({ userId, onImportees }: Props) {
           onClick={() => rechercher(1)}
           disabled={enCours || (secteur.motCleRequis && !motCle.trim())}
         >
-          {enCours ? "Recherche..." : "Rechercher"}
+          {enCours ? "Recherche…" : "Rechercher"}
         </button>
       </div>
       )}
@@ -331,7 +331,7 @@ export default function RechercheEntreprises({ userId, onImportees }: Props) {
                 onClick={() => rechercher(resultat.pageSuivante!, true)}
                 disabled={enCours}
               >
-                {enCours ? "Recherche..." : "Voir la suite"}
+                {enCours ? "Recherche…" : "Voir la suite"}
               </button>
             )}
           </div>

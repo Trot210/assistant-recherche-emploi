@@ -108,7 +108,7 @@ export default function TrouverAdresse({ userId, entreprise, onContactAjoute }: 
         <input type="text" placeholder="Poste (facultatif)" value={poste} onChange={(e) => setPoste(e.target.value)} />
       </div>
       <button className="action-btn" style={{ marginTop: 8 }} onClick={deviner} disabled={enCours || !prenom.trim() || !nom.trim()}>
-        {enCours ? "Recherche et vérification..." : "Deviner et vérifier l'adresse"}
+        {enCours ? "Recherche et vérification…" : "Deviner et vérifier l'adresse"}
       </button>
       {erreur && <p className="prospection-erreur" style={{ marginTop: 8 }}>{erreur}</p>}
 

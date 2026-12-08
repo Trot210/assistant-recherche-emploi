@@ -1,5 +1,6 @@
 "use client";
 
+import Fenetre from "./Fenetre";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { libelleSource } from "@/lib/dashboard-utils";
@@ -122,18 +123,18 @@ export default function InsightsModal({ onFermer, onOuvrirOffre }: Props) {
   const maxTheme = Math.max(1, ...themesEcarts.map((t) => t.count));
 
   return (
-    <div className="modal-overlay show" onClick={onFermer}>
-      <div className="modal modal-large" onClick={(e) => e.stopPropagation()}>
+    <Fenetre className="fenetre fenetre-large" titreId="insights-titre" onFermer={onFermer}>
+      <div className="modal">
         <button className="close-btn" onClick={onFermer} aria-label="Fermer">
           ✕
         </button>
-        <h2 style={{ clear: "both" }}>Insights</h2>
+        <h2 id="insights-titre" style={{ clear: "both" }}>Insights</h2>
         <p className="tracker-sub">
           Analyses tirées de ce qui est déjà en base — aucun appel payant, rien de nouveau n&apos;est noté.
         </p>
 
         {chargement ? (
-          <p className="insight-empty">Chargement...</p>
+          <p className="insight-empty">Chargement…</p>
         ) : erreur ? (
           <p className="error-text">{erreur}</p>
         ) : (
@@ -245,6 +246,6 @@ export default function InsightsModal({ onFermer, onOuvrirOffre }: Props) {
           </>
         )}
       </div>
-    </div>
+    </Fenetre>
   );
 }

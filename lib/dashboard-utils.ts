@@ -9,9 +9,9 @@ export interface PaletteScore {
 // CSS conditionnelles éparpillées dans chaque composant.
 const PALIERS_SCORE: { seuil: number; bg: string; text: string }[] = [
   { seuil: 85, bg: "#DCEFD8", text: "#1F5C2E" }, // excellent match
-  { seuil: 70, bg: "#E9F2C9", text: "#5A7A1E" }, // bon match
+  { seuil: 70, bg: "#E9F2C9", text: "#4F6C18" }, // bon match
   { seuil: 50, bg: "#FBEFD4", text: "#8A5A00" }, // match correct
-  { seuil: 30, bg: "#FBE0CE", text: "#B5551A" }, // match faible
+  { seuil: 30, bg: "#FBE0CE", text: "#A04A14" }, // match faible
   { seuil: 0, bg: "#F9DEDE", text: "#B02323" }, // match très faible
 ];
 

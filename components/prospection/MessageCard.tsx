@@ -275,7 +275,7 @@ export default function MessageCard({
           {smtpActif && (prospection.statut === "valide" || prospection.statut === "brouillon_gmail") && !modifie && (
             <div className="prospection-bloc" style={{ marginBottom: 0, background: "var(--paper)" }}>
               <h3>Vérification avant envoi</h3>
-              <ul style={{ margin: "0 0 12px", paddingLeft: 18, fontSize: 13.5, lineHeight: 1.7 }}>
+              <ul style={{ margin: "0 0 12px", paddingLeft: 18, fontSize: "var(--t-m)", lineHeight: 1.7 }}>
                 <li>
                   <b>À :</b>{" "}
                   {contact?.email ? `${contact.nom} <${contact.email}>` : "aucun destinataire avec une adresse e-mail"}
@@ -331,7 +331,7 @@ export default function MessageCard({
                   onClick={envoyer}
                   disabled={action !== null || !confirme || !contact?.email || (joindreCv && !cv)}
                 >
-                  {action === "envoi" ? "Envoi en cours..." : "Envoyer maintenant"}
+                  {action === "envoi" ? "Envoi en cours…" : "Envoyer maintenant"}
                 </button>
                 {prospection.statut === "valide" && !programmation && (
                   <button
@@ -373,7 +373,7 @@ export default function MessageCard({
                     onClick={programmer}
                     disabled={action !== null || !instantProgramme || Boolean(validationProgramme?.erreur)}
                   >
-                    {action === "programmation" ? "Programmation..." : "Confirmer la programmation"}
+                    {action === "programmation" ? "Programmation…" : "Confirmer la programmation"}
                   </button>
                 </div>
               )}

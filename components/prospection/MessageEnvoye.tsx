@@ -261,7 +261,7 @@ export default function MessageEnvoye({
               value={commentaire}
               onChange={(e) => setCommentaire(e.target.value)}
               onBlur={() => commentaire.trim() !== (prospection.commentaire ?? "") && enregistrer({ commentaire })}
-              placeholder="ex : réponse de la RH, à surveiller sur le site carrières..."
+              placeholder="ex : réponse de la RH, à surveiller sur le site carrières…"
             />
           </label>
 
@@ -286,7 +286,7 @@ export default function MessageEnvoye({
             </label>
           </div>
 
-          {enregistrement === "en_cours" && <p className="prospection-meta">Enregistrement...</p>}
+          {enregistrement === "en_cours" && <p className="prospection-meta">Enregistrement…</p>}
           {enregistrement === "ok" && <p className="prospection-info">Enregistré.</p>}
           {erreur && <p className="prospection-erreur">{erreur}</p>}
         </div>

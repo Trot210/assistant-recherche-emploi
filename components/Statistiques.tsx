@@ -46,7 +46,7 @@ export default function Statistiques() {
         </button>
       </h3>
       {ouvert && erreur && <p className="prospection-erreur">{erreur}</p>}
-      {ouvert && !stats && !erreur && <p className="prospection-meta">Chargement...</p>}
+      {ouvert && !stats && !erreur && <p className="prospection-meta">Chargement…</p>}
       {ouvert && stats && (
         <>
           <p className="prospection-meta">

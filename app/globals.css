@@ -17,12 +17,24 @@
   --line-soft: #e4dfd1;
   --emerald: #1f6f5c;
   --emerald-bg: #dceae4;
-  --amber: #b8791e;
+  --amber: #b8791e; /* aplats et bordures seulement : trop pâle pour du texte */
+  --ambre-texte: #8a5a12;
   --amber-bg: #f1e2c4;
   --brick: #a8412b;
   --brick-bg: #f1dcd3;
   --navy: #22384b;
   --navy-soft: #3c566e;
+
+  /* Huit tailles de texte, pas une de plus : étiquette, détail, courant, saisie,
+     titre de carte, chiffre, titre de page (téléphone puis ordinateur). */
+  --t-xs: 11px;
+  --t-s: 12.5px;
+  --t-m: 14px;
+  --t-l: 16px;
+  --t-xl: 21px;
+  --t-xxl: 28px;
+  --t-titre-s: 34px;
+  --t-titre: 44px;
 
   --font-condensed: var(--font-barlow-condensed), sans-serif;
   --font-sans: var(--font-inter), sans-serif;
@@ -53,17 +65,18 @@ body {
 
 /* header */
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-sans);
+  font-size: var(--t-s);
+  letter-spacing: 0.06em;
   color: var(--ink-soft);
   text-transform: uppercase;
+  font-weight: 600;
   margin: 0 0 10px;
 }
 h1 {
   font-family: var(--font-condensed);
   font-weight: 800;
-  font-size: 44px;
+  font-size: var(--t-titre);
   line-height: 1.02;
   margin: 0 0 8px;
   letter-spacing: -0.01em;
@@ -71,7 +84,7 @@ h1 {
 .brand-title {
   font-family: var(--font-fraunces), serif;
   font-weight: 900;
-  font-size: 48px;
+  font-size: var(--t-titre);
   line-height: 1;
   letter-spacing: -0.01em;
   margin: 0 0 8px;
@@ -115,12 +128,12 @@ h1 {
   display: block;
   font-family: var(--font-condensed);
   font-weight: 800;
-  font-size: 28px;
+  font-size: var(--t-xxl);
   line-height: 1;
   margin-bottom: 4px;
 }
 .stat span {
-  font-size: 12px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
 }
 
@@ -163,7 +176,7 @@ h1 {
 .passes summary,
 .reglages-bas summary {
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
   padding: 6px 0;
 }
@@ -205,7 +218,7 @@ h1 {
 }
 .nouvelles-offres-titre {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--t-m);
 }
 .nouvelles-offres-titre b {
   color: var(--emerald);
@@ -223,7 +236,7 @@ h1 {
 .nouvelles-offres-ligne {
   text-align: left;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--t-s);
   padding: 8px 10px;
   border: 1px solid var(--line-soft);
   background: var(--paper);
@@ -235,7 +248,7 @@ h1 {
 }
 .nouvelles-offres-suite {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
 }
 
@@ -253,7 +266,7 @@ h1 {
   flex: 1;
   min-width: 200px;
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: var(--t-m);
   padding: 10px 14px;
   border: 1px solid var(--line);
   background: var(--card);
@@ -265,7 +278,7 @@ h1 {
 }
 select {
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--t-s);
   padding: 10px 12px;
   border: 1px solid var(--line);
   background: var(--card);
@@ -277,10 +290,11 @@ select {
   gap: 6px;
 }
 .filter-group-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-weight: 600;
   color: var(--ink-soft);
   opacity: 0.75;
 }
@@ -295,8 +309,8 @@ select {
 .chip {
   appearance: none;
   border-radius: 0;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-family: var(--font-sans);
+  font-size: var(--t-xs);
   letter-spacing: 0.03em;
   padding: 7px 12px;
   border: 1px solid var(--line);
@@ -313,8 +327,8 @@ select {
 
 .action-btn {
   display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: var(--t-s);
   padding: 9px 14px;
   border: 1px solid var(--navy);
   background: none;
@@ -355,7 +369,7 @@ select {
 .card:hover {
   border-color: var(--navy);
 }
-.card:focus-visible {
+.card:focus-within {
   outline: 2px solid var(--navy);
   outline-offset: 2px;
 }
@@ -384,13 +398,13 @@ select {
   cursor: pointer;
 }
 .tag b {
-  font-size: 20px;
+  font-size: var(--t-xl);
   display: block;
   line-height: 1;
 }
 .tag i {
-  font-size: 9px;
-  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  font-family: var(--font-sans);
   font-style: normal;
   letter-spacing: 0.08em;
   display: block;
@@ -404,12 +418,12 @@ select {
 .role {
   font-family: var(--font-condensed);
   font-weight: 700;
-  font-size: 21px;
+  font-size: var(--t-xl);
   line-height: 1.1;
   margin: 0 0 4px;
 }
 .company {
-  font-size: 13.5px;
+  font-size: var(--t-m);
   color: var(--ink-soft);
   margin: 0 0 12px;
 }
@@ -417,28 +431,29 @@ select {
 .source-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin: 0 0 14px;
   margin-left: 8px;
   flex-wrap: wrap;
 }
 .source {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.05em;
-  padding: 3px 8px;
+  font-family: var(--font-sans);
+  font-size: var(--t-xs);
+  letter-spacing: 0.02em;
+  padding: 2px 6px;
   border: 1px solid var(--line-soft);
   color: var(--ink-soft);
   text-transform: uppercase;
+  font-weight: 600;
 }
 .date {
-  font-size: 11.5px;
+  font-size: var(--t-xs);
   color: var(--ink-soft);
 }
 .source-type {
-  font-size: 10px;
+  font-size: var(--t-xs);
   color: var(--ink-soft);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   letter-spacing: 0.04em;
 }
 .source-type.auto {
@@ -446,13 +461,14 @@ select {
 }
 
 .contrat {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.05em;
-  padding: 3px 8px;
+  font-family: var(--font-sans);
+  font-size: var(--t-xs);
+  letter-spacing: 0.02em;
+  padding: 2px 6px;
   border: 1px solid var(--line-soft);
   color: var(--ink-soft);
   text-transform: uppercase;
+  font-weight: 600;
 }
 .contrat.stage-alternance {
   color: var(--brick);
@@ -466,7 +482,7 @@ select {
   margin: 0 0 4px 8px;
 }
 .skill {
-  font-size: 11.5px;
+  font-size: var(--t-xs);
   color: var(--ink-soft);
   display: flex;
   align-items: flex-start;
@@ -493,9 +509,9 @@ select {
   align-items: center;
 }
 .status-pill {
-  font-size: 11px;
+  font-size: var(--t-xs);
   color: var(--ink-soft);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
 }
 .status-pill.ready {
   color: var(--emerald);
@@ -504,9 +520,17 @@ select {
   color: var(--navy);
 }
 .open {
-  font-size: 12.5px;
+  font-size: var(--t-s);
   color: var(--navy);
   font-weight: 600;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+}
+button.tag {
+  border: 0;
+  cursor: pointer;
 }
 
 /* fiche d'une offre : fenêtre modale collée au bord droit */
@@ -567,14 +591,11 @@ body:has(.fiche[open]) {
   flex: 0 0 auto;
   white-space: nowrap;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: var(--t-s);
   text-decoration: none;
 }
 .fiche-actions .btn-primary {
   flex: 1 0 auto;
-}
-.fiche-actions .btn-outline {
-  border-color: var(--line);
 }
 .fiche-actions .prospection-erreur {
   flex-basis: 100%;
@@ -582,7 +603,7 @@ body:has(.fiche[open]) {
 }
 .fiche-actions .already-sent {
   flex: 0 1 auto;
-  font-size: 11.5px;
+  font-size: var(--t-xs);
   text-align: right;
 }
 .fiche-description {
@@ -602,7 +623,7 @@ body:has(.fiche[open]) {
   border: 1px solid var(--line);
   width: 34px;
   height: 34px;
-  font-size: 16px;
+  font-size: var(--t-l);
   cursor: pointer;
   color: var(--ink);
   float: right;
@@ -617,25 +638,25 @@ body:has(.fiche[open]) {
   clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
 }
 .panel-tag b {
-  font-size: 34px;
+  font-size: var(--t-titre-s);
   line-height: 1;
 }
 .panel-tag i {
-  font-size: 11px;
-  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  font-family: var(--font-sans);
   font-style: normal;
   letter-spacing: 0.08em;
 }
 .fiche h2 {
   font-family: var(--font-condensed);
   font-weight: 700;
-  font-size: 28px;
+  font-size: var(--t-xxl);
   margin: 0 0 4px;
   clear: both;
   text-wrap: balance;
 }
 .fiche .p-company {
-  font-size: 14.5px;
+  font-size: var(--t-m);
   color: var(--ink-soft);
   margin: 0 0 20px;
 }
@@ -643,15 +664,16 @@ body:has(.fiche[open]) {
   margin-bottom: 22px;
 }
 .panel-section h3 {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.1em;
+  font-family: var(--font-sans);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-weight: 600;
   color: var(--ink-soft);
   margin: 0 0 10px;
 }
 .panel-section p {
-  font-size: 14px;
+  font-size: var(--t-m);
   line-height: 1.6;
   color: var(--ink);
   margin: 0;
@@ -659,7 +681,7 @@ body:has(.fiche[open]) {
 .list-item {
   display: flex;
   gap: 9px;
-  font-size: 13.5px;
+  font-size: var(--t-m);
   line-height: 1.5;
   margin-bottom: 7px;
   align-items: flex-start;
@@ -685,7 +707,7 @@ body:has(.fiche[open]) {
 .btn {
   font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: var(--t-m);
   padding: 13px 16px;
   border: 1px solid var(--navy);
   cursor: pointer;
@@ -713,7 +735,7 @@ body:has(.fiche[open]) {
   border: none;
   background: none;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: var(--t-s);
   text-decoration: underline;
   padding: 6px 0;
   text-align: left;
@@ -722,7 +744,7 @@ body:has(.fiche[open]) {
 }
 .toast {
   display: none;
-  font-size: 12.5px;
+  font-size: var(--t-s);
   background: var(--emerald-bg);
   color: var(--emerald);
   padding: 9px 12px;
@@ -744,16 +766,16 @@ body:has(.fiche[open]) {
   background: var(--card);
 }
 .doc-row .doc-name {
-  font-size: 13px;
+  font-size: var(--t-s);
 }
 .doc-row .doc-meta {
-  font-size: 11px;
+  font-size: var(--t-xs);
   color: var(--ink-soft);
   display: block;
   margin-top: 2px;
 }
 .doc-row .doc-dl {
-  font-size: 12px;
+  font-size: var(--t-s);
   color: var(--navy);
   font-weight: 600;
   background: none;
@@ -762,13 +784,13 @@ body:has(.fiche[open]) {
   text-decoration: underline;
 }
 .no-docs {
-  font-size: 13px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
 }
 
 /* suivi des candidatures (modal) */
 .tracker-sub {
-  font-size: 13px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
   margin: 4px 0 18px;
 }
@@ -784,13 +806,13 @@ body:has(.fiche[open]) {
   min-width: 0;
 }
 .track-empty {
-  font-size: 13.5px;
+  font-size: var(--t-m);
   color: var(--ink-soft);
   padding: 20px 0;
 }
 .tracker-relance-alerte {
-  font-size: 12.5px;
-  color: var(--amber);
+  font-size: var(--t-s);
+  color: var(--ambre-texte);
   background: #fbefd4;
   border: 1px solid var(--amber);
   padding: 8px 12px;
@@ -834,7 +856,7 @@ body:has(.fiche[open]) {
 }
 .candidature-notes-toggle {
   font: inherit;
-  font-size: 12px;
+  font-size: var(--t-s);
   color: var(--navy-soft);
   background: none;
   border: 0;
@@ -843,7 +865,7 @@ body:has(.fiche[open]) {
   text-decoration: underline;
 }
 .candidature-notes-apercu {
-  font-size: 12px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
   font-style: italic;
   line-height: 1.5;
@@ -856,7 +878,7 @@ body:has(.fiche[open]) {
   flex-basis: 100%;
   min-height: 72px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--t-s);
   padding: 8px 10px;
   border: 1px solid var(--line);
   background: var(--paper);
@@ -866,7 +888,7 @@ body:has(.fiche[open]) {
 .candidature-notes-etat {
   flex-basis: 100%;
   margin: 0;
-  font-size: 11.5px;
+  font-size: var(--t-xs);
   color: var(--ink-soft);
   min-height: 14px;
 }
@@ -874,24 +896,24 @@ body:has(.fiche[open]) {
   color: var(--brick);
 }
 .candidature-poste {
-  font-size: 13.5px;
+  font-size: var(--t-m);
   font-weight: 600;
   margin: 0 0 2px;
 }
 .candidature-meta {
-  font-size: 12px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
   margin: 0;
 }
 .candidature-row select {
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: var(--t-s);
   padding: 7px 9px;
 }
 .already-sent {
-  font-size: 12.5px;
+  font-size: var(--t-s);
   color: var(--emerald);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
 }
 
 /* insights (gratuits, pas d'appel API) */
@@ -899,20 +921,21 @@ body:has(.fiche[open]) {
   margin-bottom: 26px;
 }
 .insight-section h3 {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: var(--t-s);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-weight: 600;
   color: var(--ink-soft);
   margin: 0 0 4px;
 }
 .insight-section-hint {
-  font-size: 12px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
   margin: 0 0 12px;
 }
 .insight-empty {
-  font-size: 12.5px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
   padding: 8px 0;
 }
@@ -921,7 +944,7 @@ body:has(.fiche[open]) {
   align-items: center;
   gap: 10px;
   margin-bottom: 8px;
-  font-size: 12.5px;
+  font-size: var(--t-s);
 }
 .insight-bar-label {
   width: 180px;
@@ -945,7 +968,7 @@ body:has(.fiche[open]) {
   text-align: right;
   color: var(--ink-soft);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--t-xs);
 }
 .insight-heuristique-row {
   display: flex;
@@ -962,13 +985,13 @@ body:has(.fiche[open]) {
   border-color: var(--navy);
 }
 .insight-heuristique-titre {
-  font-size: 13px;
+  font-size: var(--t-s);
   min-width: 0;
 }
 .insight-heuristique-score {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--t-xs);
   color: var(--ink-soft);
 }
 
@@ -976,7 +999,7 @@ body:has(.fiche[open]) {
   text-align: center;
   padding: 60px 20px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: var(--t-m);
 }
 
 .pagination {
@@ -999,34 +1022,41 @@ body:has(.fiche[open]) {
 }
 
 /* modal (ajouter une offre) */
-.modal-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(20, 22, 18, 0.42);
-  z-index: 50;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
+/* fenêtres : élément natif <dialog>, centré ; le bloc .modal le remplit et défile */
+.fenetre {
+  width: min(480px, calc(100% - 40px));
+  max-width: none;
+  max-height: 90dvh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
 }
-.modal-overlay.show {
+.fenetre-large {
+  width: min(720px, calc(100% - 40px));
+}
+.fenetre[open] {
   display: flex;
+  flex-direction: column;
+}
+.fenetre::backdrop {
+  background: rgba(20, 22, 18, 0.42);
+}
+body:has(.fenetre[open]) {
+  overflow: hidden;
 }
 .modal {
   background: var(--paper);
   border: 1px solid var(--line);
-  width: min(480px, 100%);
-  max-height: 90vh;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 26px;
-}
-.modal-large {
-  width: min(720px, 100%);
 }
 .modal h2 {
   font-family: var(--font-condensed);
   font-weight: 800;
-  font-size: 24px;
+  font-size: var(--t-xl);
   margin: 0 0 18px;
 }
 .field {
@@ -1034,10 +1064,11 @@ body:has(.fiche[open]) {
 }
 .field label {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: var(--t-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-weight: 600;
   color: var(--ink-soft);
   margin-bottom: 6px;
 }
@@ -1045,7 +1076,7 @@ body:has(.fiche[open]) {
 .field textarea {
   width: 100%;
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: var(--t-m);
   padding: 10px 12px;
   border: 1px solid var(--line);
   background: var(--card);
@@ -1061,7 +1092,7 @@ body:has(.fiche[open]) {
   margin-top: 18px;
 }
 .error-text {
-  font-size: 12.5px;
+  font-size: var(--t-s);
   color: var(--brick);
   margin: -8px 0 14px;
 }
@@ -1087,15 +1118,16 @@ body:has(.fiche[open]) {
   margin-bottom: 32px;
 }
 .login-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-sans);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-weight: 600;
   color: var(--ink-soft);
   margin: 0 0 6px;
 }
 .login-card .brand-title {
-  font-size: 34px;
+  font-size: var(--t-titre-s);
   margin: 0;
 }
 /* Contraste avec le fond de la carte (var(--card)) : les champs génériques
@@ -1122,10 +1154,11 @@ body:has(.fiche[open]) {
   margin-bottom: 18px;
 }
 .prospection-bloc h3 {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-family: var(--font-sans);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-weight: 600;
   color: var(--ink-soft);
   margin: 0 0 12px;
 }
@@ -1161,10 +1194,10 @@ body:has(.fiche[open]) {
 }
 .prospection-titre {
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--t-m);
 }
 .prospection-meta {
-  font-size: 12.5px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
   margin-top: 2px;
 }
@@ -1180,7 +1213,7 @@ body:has(.fiche[open]) {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
 }
 .prospection-detail input[type="text"],
@@ -1188,7 +1221,7 @@ body:has(.fiche[open]) {
 .prospection-detail textarea,
 .prospection-form input[type="text"] {
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: var(--t-m);
   padding: 9px 11px;
   border: 1px solid var(--line);
   background: var(--paper);
@@ -1212,7 +1245,7 @@ body:has(.fiche[open]) {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--t-s);
   padding: 6px 0;
   border-bottom: 1px solid var(--line-soft);
 }
@@ -1222,8 +1255,8 @@ body:has(.fiche[open]) {
   gap: 8px;
 }
 .prospection-alerte {
-  font-size: 12.5px;
-  color: var(--amber);
+  font-size: var(--t-s);
+  color: var(--ambre-texte);
   background: #fbefd4;
   border: 1px solid var(--amber);
   padding: 8px 12px;
@@ -1233,11 +1266,11 @@ body:has(.fiche[open]) {
   padding-left: 18px;
 }
 .prospection-erreur {
-  font-size: 12.5px;
+  font-size: var(--t-s);
   color: var(--brick);
 }
 .prospection-info {
-  font-size: 12.5px;
+  font-size: var(--t-s);
   color: var(--emerald);
 }
 .prospection-link-btn {
@@ -1245,7 +1278,7 @@ body:has(.fiche[open]) {
   border: 0;
   padding: 0;
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--t-s);
   color: var(--navy);
   text-decoration: underline;
   cursor: pointer;
@@ -1256,7 +1289,7 @@ body:has(.fiche[open]) {
   background: none;
   border: 0;
   padding: 2px 7px;
-  font-size: 15px;
+  font-size: var(--t-l);
   line-height: 1;
   color: var(--ink-soft);
   opacity: 0.55;
@@ -1276,7 +1309,7 @@ body:has(.fiche[open]) {
   padding: 12px 14px;
   border: 1px solid var(--brick);
   background: var(--brick-bg);
-  font-size: 13px;
+  font-size: var(--t-s);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1313,18 +1346,18 @@ body:has(.fiche[open]) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 12px;
-  font-size: 13.5px;
+  font-size: var(--t-m);
 }
 .prospection-texte {
   white-space: pre-wrap;
-  font-size: 13.5px;
+  font-size: var(--t-m);
   line-height: 1.5;
   padding: 10px 12px;
   background: var(--paper);
   border: 1px solid var(--line-soft);
 }
 .prospection-citation {
-  font-size: 13.5px;
+  font-size: var(--t-m);
   line-height: 1.5;
   padding: 8px 12px;
   border-left: 3px solid var(--navy);
@@ -1361,10 +1394,10 @@ a,
 
 @media (max-width: 640px) {
   h1 {
-    font-size: 34px;
+    font-size: var(--t-titre-s);
   }
   .brand-title {
-    font-size: 36px;
+    font-size: var(--t-titre-s);
   }
   .wrap {
     padding: 22px max(16px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -1373,7 +1406,7 @@ a,
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   select,
   textarea {
-    font-size: 16px !important;
+    font-size: var(--t-l) !important;
   }
   .field input,
   .field textarea,
@@ -1404,7 +1437,7 @@ a,
   .prospection-link-btn {
     display: inline-block;
     padding: 6px 2px;
-    font-size: 14px;
+    font-size: var(--t-m);
   }
   /* Case à cocher + texte : la case reste en haut à gauche quand le texte passe sur plusieurs lignes,
      et toute la ligne se touche facilement. */
@@ -1425,7 +1458,7 @@ a,
   .prospection-croix {
     min-width: 44px;
     min-height: 44px;
-    font-size: 18px;
+    font-size: var(--t-l);
   }
 
   /* Liste déroulante : même allure carrée que les autres champs, avec une flèche, et pas de rendu arrondi iOS. */
@@ -1502,13 +1535,14 @@ a,
     width: 110px;
   }
 
-  .modal-overlay {
-    padding: 0;
-    align-items: flex-end;
-  }
-  .modal {
+  /* Sur téléphone, la fenêtre monte du bas et prend toute la largeur. */
+  .fenetre,
+  .fenetre-large {
     width: 100%;
     max-height: 92dvh;
+    margin: auto 0 0;
+  }
+  .modal {
     padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
   }
   .modal-actions {
@@ -1532,7 +1566,6 @@ a,
    En tête, la navigation. */
 .app {
   --surface: #fbfaf6;
-  --ambre-texte: #8a5a12;
   --ombre: 0 1px 2px rgba(25, 29, 34, 0.05), 0 4px 14px rgba(25, 29, 34, 0.04);
   max-width: 1040px;
 }
@@ -1560,7 +1593,7 @@ a,
   gap: 7px;
   padding: 8px 14px;
   border-radius: 9px;
-  font-size: 13.5px;
+  font-size: var(--t-m);
   font-weight: 600;
   color: var(--ink-soft);
   text-decoration: none;
@@ -1585,7 +1618,7 @@ a,
 }
 .deconnexion {
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
   background: none;
   border: 0;
@@ -1606,7 +1639,7 @@ a,
 .app .action-btn,
 .app .chip {
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--t-s);
   font-weight: 600;
   letter-spacing: 0;
   border-radius: 9px;
@@ -1644,6 +1677,20 @@ a,
   background-color: var(--navy);
   border-color: var(--navy);
 }
+.app .btn {
+  font-size: var(--t-s);
+}
+.app .btn-outline {
+  border-color: var(--line);
+  background-color: var(--surface);
+}
+.app .btn-outline:hover:not(:disabled) {
+  border-color: var(--navy);
+  background-color: var(--paper);
+}
+.login-card .btn,
+.login-card input,
+.app .doc-dl,
 .app .btn,
 .app .search,
 .app select,
@@ -1684,7 +1731,7 @@ a,
 }
 .app .prospection-bloc > h3 {
   font-family: var(--font-condensed);
-  font-size: 21px;
+  font-size: var(--t-xl);
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
@@ -1753,7 +1800,7 @@ a,
   overflow: hidden;
 }
 .app .prospection-bloc details summary {
-  font-size: 12.5px;
+  font-size: var(--t-s);
 }
 .app .prospection-bloc .prospection-actions {
   gap: 8px;
@@ -1814,7 +1861,7 @@ a,
     min-height: 48px;
     justify-content: center;
     padding: 4px;
-    font-size: 11.5px;
+    font-size: var(--t-xs);
   }
   .menu-lien svg {
     width: 22px;
@@ -1852,7 +1899,7 @@ a,
 }
 .portee button {
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--t-m);
   font-weight: 600;
   color: var(--ink-soft);
   background: none;
@@ -1888,7 +1935,7 @@ a,
 }
 .resume-liste {
   margin: 0 0 14px;
-  font-size: 13px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
 }
 .resume-liste b {
@@ -1934,7 +1981,7 @@ a,
   flex: 1 1 240px;
   min-width: 0;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--t-m);
   padding: 10px 14px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -1945,7 +1992,7 @@ a,
 }
 .barre-liste select {
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--t-m);
   padding: 8px 10px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -1999,7 +2046,7 @@ a,
   }
   .app .entreprise:not(.ouverte) > .prospection-ligne-tete > .prospection-actions > .action-btn::after {
     content: "›" / "";
-    font-size: 22px;
+    font-size: var(--t-xl);
     line-height: 1;
   }
   .app .entreprise.ouverte > .prospection-ligne-tete {
@@ -2045,7 +2092,7 @@ a,
   border-radius: 8px;
   border: 1px solid var(--line);
   text-align: center;
-  font-size: 13px;
+  font-size: var(--t-s);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
@@ -2056,7 +2103,7 @@ a,
   color: var(--emerald);
 }
 .entreprise-pourquoi {
-  font-size: 12.5px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
 }
 .entreprise-pourquoi > span + span::before {
@@ -2070,7 +2117,7 @@ a,
 }
 .legende-note {
   margin-bottom: 12px;
-  font-size: 12.5px;
+  font-size: var(--t-s);
   color: var(--ink-soft);
 }
 .legende-note summary {

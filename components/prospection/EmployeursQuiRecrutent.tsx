@@ -72,7 +72,7 @@ export default function EmployeursQuiRecrutent({ entreprises, onCiblee }: Props)
         {ouvert ? "Masquer la liste" : "Voir les entreprises qui recrutent"}
       </button>
       {erreur && <p className="prospection-erreur" style={{ marginTop: 8 }}>{erreur}</p>}
-      {ouvert && employeurs === null && !erreur && <p className="prospection-meta" style={{ marginTop: 8 }}>Chargement...</p>}
+      {ouvert && employeurs === null && !erreur && <p className="prospection-meta" style={{ marginTop: 8 }}>Chargement…</p>}
       {ouvert && employeurs?.length === 0 && (
         <p className="prospection-meta" style={{ marginTop: 8 }}>Aucun nouvel employeur à cibler pour l&apos;instant.</p>
       )}
@@ -98,7 +98,7 @@ export default function EmployeursQuiRecrutent({ entreprises, onCiblee }: Props)
                 </div>
                 <div className="prospection-actions">
                   <button className="action-btn primary" onClick={() => cibler(e)} disabled={enCours !== null}>
-                    {enCours === e.marque ? "Ajout..." : "Cibler"}
+                    {enCours === e.marque ? "Ajout…" : "Cibler"}
                   </button>
                 </div>
               </div>

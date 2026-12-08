@@ -141,7 +141,7 @@ export default function ConseilReponse({ prospectionId, entrepriseId, posteVise,
 
       <div className="prospection-actions">
         <button className="action-btn primary" onClick={analyser} disabled={enCours}>
-          {enCours ? "Analyse en cours..." : conseil ? "Analyser de nouveau" : "Analyser et proposer une réponse"}
+          {enCours ? "Analyse en cours…" : conseil ? "Analyser de nouveau" : "Analyser et proposer une réponse"}
         </button>
         {conseil && analyseLe && !enCours && (
           <span className="prospection-meta">Analysé le {formaterDateFr(analyseLe.slice(0, 10))}</span>
@@ -170,7 +170,7 @@ export default function ConseilReponse({ prospectionId, entrepriseId, posteVise,
               Résumé
             </div>
             <span className="status-pill neutre">{LIBELLE_CATEGORIE[conseil.categorie]}</span>
-            <p style={{ margin: "4px 0 0", fontSize: 15 }}>{conseil.resume}</p>
+            <p style={{ margin: "4px 0 0", fontSize: "var(--t-m)" }}>{conseil.resume}</p>
           </div>
 
           <div>
@@ -180,7 +180,7 @@ export default function ConseilReponse({ prospectionId, entrepriseId, posteVise,
             <span className={`status-pill ${TON_RECOMMANDATION[conseil.recommandation]}`}>
               <strong>{LIBELLE_RECOMMANDATION[conseil.recommandation]}</strong>
             </span>
-            <p style={{ margin: "4px 0 0", fontSize: 15 }}>{conseil.justification}</p>
+            <p style={{ margin: "4px 0 0", fontSize: "var(--t-m)" }}>{conseil.justification}</p>
             {conseil.ne_plus_contacter && (
               <p className="prospection-erreur" style={{ marginTop: 4 }}>
                 Cette personne demande à ne plus être contactée : n&apos;écris plus à cette adresse.
@@ -193,7 +193,7 @@ export default function ConseilReponse({ prospectionId, entrepriseId, posteVise,
               <div className="filter-group-label" style={{ marginBottom: 2 }}>
                 Suite possible
               </div>
-              {conseil.action_suggeree && <p style={{ margin: "0 0 2px", fontSize: 15 }}>{conseil.action_suggeree}</p>}
+              {conseil.action_suggeree && <p style={{ margin: "0 0 2px", fontSize: "var(--t-m)" }}>{conseil.action_suggeree}</p>}
               {conseil.relance_date && (
                 <p className="prospection-meta" style={{ margin: 0 }}>
                   Reprendre contact vers le {formaterDateFr(conseil.relance_date)} si rien n&apos;a bougé.
@@ -289,7 +289,7 @@ export default function ConseilReponse({ prospectionId, entrepriseId, posteVise,
                   <div className="prospection-texte">{corps}</div>
                   <div className="prospection-actions" style={{ marginTop: 8 }}>
                     <button className="action-btn danger" onClick={envoyer} disabled={confirmation.enCours}>
-                      {confirmation.enCours ? "Envoi..." : "Oui, envoyer"}
+                      {confirmation.enCours ? "Envoi…" : "Oui, envoyer"}
                     </button>
                     <button
                       className="prospection-link-btn"

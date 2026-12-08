@@ -1,5 +1,6 @@
 "use client";
 
+import Fenetre from "./Fenetre";
 import { useState } from "react";
 
 interface Props {
@@ -99,10 +100,15 @@ export default function AddOfferModal({ onFermer, onAjoutee }: Props) {
     }
   }
 
+  function fermerSansPerdre() {
+    const saisie = [texteColle, titre, entreprise, lienOriginal, description].some((v) => v.trim());
+    if (!saisie || window.confirm("Fermer sans ajouter l\u2019offre ? La saisie sera perdue.")) onFermer();
+  }
+
   return (
-    <div className="modal-overlay show" onClick={onFermer}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h2>Ajouter une offre</h2>
+    <Fenetre className="fenetre" titreId="ajout-titre" onFermer={fermerSansPerdre}>
+      <div className="modal">
+        <h2 id="ajout-titre">Ajouter une offre</h2>
         <div className="field">
           <label htmlFor="texte-colle">
             Coller le texte de l&apos;annonce (optionnel — remplit les champs ci-dessous automatiquement)
@@ -120,7 +126,7 @@ export default function AddOfferModal({ onFermer, onAjoutee }: Props) {
             onClick={extraireAutomatiquement}
             disabled={extraction || !texteColle.trim()}
           >
-            {extraction ? "Extraction..." : "Extraire automatiquement"}
+            {extraction ? "Extraction…" : "Extraire automatiquement"}
           </button>
           {avertissementExtraction && <p className="error-text">{avertissementExtraction}</p>}
         </div>
@@ -191,11 +197,11 @@ export default function AddOfferModal({ onFermer, onAjoutee }: Props) {
               Annuler
             </button>
             <button type="submit" className="btn btn-primary" disabled={envoi}>
-              {envoi ? "Ajout..." : "Ajouter l'offre"}
+              {envoi ? "Ajout…" : "Ajouter l'offre"}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </Fenetre>
   );
 }

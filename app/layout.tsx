@@ -31,7 +31,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 // Couleur de la barre d'état quand le site est ouvert depuis l'écran d'accueil ; « cover » laisse le fond
 // passer sous l'encoche (les marges de sécurité sont gérées dans globals.css).
 export const viewport: Viewport = {
-  themeColor: "#a8412b",
+  themeColor: "#eeeae0",
   viewportFit: "cover",
 };
 

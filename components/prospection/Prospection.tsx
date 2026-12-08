@@ -229,7 +229,7 @@ export default function Prospection({ userId, hunterActif, smtpActif, imapActif,
         ))}
       </div>
 
-      {chargement && <p className="prospection-meta">Chargement...</p>}
+      {chargement && <p className="prospection-meta">Chargement…</p>}
 
       {!chargement && onglet === "entreprises" && (
         <>
@@ -454,7 +454,7 @@ export default function Prospection({ userId, hunterActif, smtpActif, imapActif,
                         onClick={() => preparerRelance(p)}
                         disabled={relanceEnCours !== null}
                       >
-                        {relanceEnCours === p.id ? "Rédaction..." : "Préparer la relance"}
+                        {relanceEnCours === p.id ? "Rédaction…" : "Préparer la relance"}
                       </button>
                     )}
                   </div>

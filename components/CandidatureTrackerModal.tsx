@@ -1,5 +1,6 @@
 "use client";
 
+import Fenetre from "./Fenetre";
 import { useMemo, useState } from "react";
 import type { OffreAvecDetails } from "@/types/dashboard";
 import {
@@ -140,12 +141,12 @@ export default function CandidatureTrackerModal({ offres, onFermer, onChangerSta
   }
 
   return (
-    <div className="modal-overlay show" onClick={onFermer}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+    <Fenetre className="fenetre" titreId="suivi-titre" onFermer={onFermer}>
+      <div className="modal">
         <button className="close-btn" onClick={onFermer} aria-label="Fermer">
           ✕
         </button>
-        <h2 style={{ clear: "both" }}>Suivi des candidatures</h2>
+        <h2 id="suivi-titre" style={{ clear: "both" }}>Suivi des candidatures</h2>
         <p className="tracker-sub">
           Récapitulatif de tes démarches — utile pour ton actualisation mensuelle France Travail.
         </p>
@@ -225,6 +226,6 @@ export default function CandidatureTrackerModal({ offres, onFermer, onChangerSta
           </>
         )}
       </div>
-    </div>
+    </Fenetre>
   );
 }

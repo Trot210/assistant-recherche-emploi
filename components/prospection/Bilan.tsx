@@ -86,7 +86,7 @@ export default function Bilan({ prospections, contacts, entreprises }: Props) {
 
           {bilan.segments === null ? (
             <div className="prospection-ligne" style={{ marginTop: 12 }}>
-              <div className="prospection-titre" style={{ fontSize: 16 }}>
+              <div className="prospection-titre" style={{ fontSize: "var(--t-l)" }}>
                 Comparaisons à partir de {bilan.progressionSeuil.seuil} envois
               </div>
               <div className="prospection-meta">

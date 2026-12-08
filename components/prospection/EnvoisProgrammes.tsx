@@ -246,7 +246,7 @@ export default function EnvoisProgrammes({ envois, prospections, entreprises, co
                         ? `Le message part tout de suite à ${contact?.email ?? "ce destinataire"}, avec ton CV en pièce jointe.`
                         : "L'envoi programmé est annulé. Le message reste validé : tu pourras le reprogrammer ou l'envoyer à la main."
                     }
-                    libelleEnCours={confirmation.type === "maintenant" ? "Envoi en cours..." : "Annulation..."}
+                    libelleEnCours={confirmation.type === "maintenant" ? "Envoi en cours…" : "Annulation…"}
                     actions={[
                       confirmation.type === "maintenant"
                         ? {
@@ -372,7 +372,7 @@ export default function EnvoisProgrammes({ envois, prospections, entreprises, co
             )}
             <div className="prospection-actions" style={{ marginTop: 10 }}>
               <button className="action-btn primary" onClick={confirmerCalendrier} disabled={enCours || plan.length === 0}>
-                {enCours ? "Programmation..." : `Confirmer et programmer ${plan.length} envoi(s)`}
+                {enCours ? "Programmation…" : `Confirmer et programmer ${plan.length} envoi(s)`}
               </button>
               <button className="action-btn" onClick={() => setPlan(null)} disabled={enCours}>
                 Abandonner ce calendrier

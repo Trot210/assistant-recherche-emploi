@@ -88,7 +88,7 @@ export default function AdresseDestinataire({ prospection, contact, onEnregistre
     const adresse = email.trim();
     if (!EMAIL_VALIDE.test(adresse)) return setErreur("Adresse e-mail invalide");
     if (!source.trim()) {
-      return setErreur("Indique d'où vient l'adresse (site de l'entreprise, annuaire public, échange avec la personne...) : c'est la trace qui te permet de répondre à une demande RGPD");
+      return setErreur("Indique d'où vient l'adresse (site de l'entreprise, annuaire public, échange avec la personne…) : c'est la trace qui te permet de répondre à une demande RGPD");
     }
     enregistrer(adresse, { origine: "manuel", source_email: source.trim(), verification: null });
   }
@@ -135,7 +135,7 @@ export default function AdresseDestinataire({ prospection, contact, onEnregistre
 
       <div className="prospection-actions" style={{ marginBottom: 6 }}>
         <button className="action-btn primary" onClick={deviner} disabled={enCours || !identite}>
-          {enCours && !candidats ? "Recherche et vérification..." : "Déduire l'adresse depuis le nom"}
+          {enCours && !candidats ? "Recherche et vérification…" : "Déduire l'adresse depuis le nom"}
         </button>
         <span className="prospection-meta">Utilise le format des adresses connues de l&apos;entreprise, puis la vérifie (Hunter).</span>
       </div>

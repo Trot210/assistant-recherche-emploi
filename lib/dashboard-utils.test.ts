@@ -25,8 +25,8 @@ describe("paletteScore", () => {
   });
 
   it("bon match (70-84) : vert-jaune", () => {
-    expect(paletteScore(70)).toEqual({ bg: "#E9F2C9", text: "#5A7A1E" });
-    expect(paletteScore(84)).toEqual({ bg: "#E9F2C9", text: "#5A7A1E" });
+    expect(paletteScore(70)).toEqual({ bg: "#E9F2C9", text: "#4F6C18" });
+    expect(paletteScore(84)).toEqual({ bg: "#E9F2C9", text: "#4F6C18" });
   });
 
   it("match correct (50-69) : jaune-ambre", () => {
@@ -35,8 +35,8 @@ describe("paletteScore", () => {
   });
 
   it("match faible (30-49) : orange", () => {
-    expect(paletteScore(30)).toEqual({ bg: "#FBE0CE", text: "#B5551A" });
-    expect(paletteScore(49)).toEqual({ bg: "#FBE0CE", text: "#B5551A" });
+    expect(paletteScore(30)).toEqual({ bg: "#FBE0CE", text: "#A04A14" });
+    expect(paletteScore(49)).toEqual({ bg: "#FBE0CE", text: "#A04A14" });
   });
 
   it("match très faible (0-29) : rouge", () => {

@@ -43,7 +43,10 @@ export default function LoginPage() {
             <label htmlFor="email">Email</label>
             <input
               id="email"
+              name="email"
               type="email"
+              autoComplete="username"
+              spellCheck={false}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -54,17 +57,23 @@ export default function LoginPage() {
             <label htmlFor="password">Mot de passe</label>
             <input
               id="password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
 
-          {erreur && <p className="error-text">{erreur}</p>}
+          {erreur && (
+            <p className="error-text" role="alert">
+              {erreur}
+            </p>
+          )}
 
           <button type="submit" className="btn btn-primary" disabled={chargement}>
-            {chargement ? "Connexion..." : "Se connecter"}
+            {chargement ? "Connexion…" : "Se connecter"}
           </button>
         </form>
       </div>

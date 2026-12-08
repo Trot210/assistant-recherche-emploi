@@ -25,12 +25,8 @@ export default function OfferCard({ offre, chargement, onOuvrir, onNoter }: Prop
   const envoyee = offre.candidature?.statut === "envoyee";
 
   return (
-    <div
-      className="card"
-      tabIndex={0}
-      onClick={onOuvrir}
-      onKeyDown={(e) => e.key === "Enter" && onOuvrir()}
-    >
+    // Toute la carte est cliquable à la souris ; au clavier, on passe par ses deux boutons.
+    <div className="card" onClick={onOuvrir}>
       <div className="band" style={{ background: palette?.text }} />
       {offre.score && palette ? (
         <div className="tag" style={{ background: palette.bg, color: palette.text }}>
@@ -38,8 +34,11 @@ export default function OfferCard({ offre, chargement, onOuvrir, onNoter }: Prop
           <i>MATCH</i>
         </div>
       ) : (
-        <div
+        <button
+          type="button"
           className="tag none"
+          aria-label={`Noter l\u2019offre ${offre.titre}`}
+          disabled={chargement === "score"}
           onClick={(e) => {
             e.stopPropagation();
             onNoter();
@@ -47,7 +46,7 @@ export default function OfferCard({ offre, chargement, onOuvrir, onNoter }: Prop
         >
           <b>{chargement === "score" ? "…" : "?"}</b>
           <i>NOTER</i>
-        </div>
+        </button>
       )}
       <div className="card-top">
         <p className="role">{offre.titre}</p>
@@ -85,7 +84,10 @@ export default function OfferCard({ offre, chargement, onOuvrir, onNoter }: Prop
         <span className={`status-pill ${envoyee ? "sent" : documentsPrets ? "ready" : ""}`}>
           {envoyee ? "Envoyée" : documentsPrets ? "Documents prêts" : "À traiter"}
         </span>
-        <span className="open">Voir le détail →</span>
+        {/* Le clic (ou Entrée) remonte jusqu'à la carte, qui ouvre la fiche. */}
+        <button type="button" className="open" aria-label={`Voir le détail : ${offre.titre}`}>
+          Voir le détail →
+        </button>
       </div>
     </div>
   );

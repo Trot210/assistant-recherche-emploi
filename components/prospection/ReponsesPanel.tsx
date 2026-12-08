@@ -192,7 +192,7 @@ export default function ReponsesPanel({ onAssociee, onFilModifie, repliable = fa
       </p>
       <div className="prospection-actions">
         <button className="action-btn primary" onClick={rechercher} disabled={enCours}>
-          {enCours ? "Recherche en cours..." : "Chercher les réponses"}
+          {enCours ? "Recherche en cours…" : "Chercher les réponses"}
         </button>
         {resultat && !enCours && (
           <span className="prospection-meta">

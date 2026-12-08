@@ -84,7 +84,7 @@ export default function PostulerOffre({ prospectionId, entrepriseId, posteVise, 
 
       <div className="prospection-actions">
         <button className="action-btn" onClick={chercher} disabled={recherche.enCours}>
-          {recherche.enCours ? "Recherche..." : verification ? "Chercher de nouveau" : "Chercher les offres de l'entreprise"}
+          {recherche.enCours ? "Recherche…" : verification ? "Chercher de nouveau" : "Chercher les offres de l'entreprise"}
         </button>
         <button className="action-btn" onClick={() => setManuelOuvert((v) => !v)}>
           {manuelOuvert ? "Masquer" : "Ajouter une offre à la main"}
@@ -106,7 +106,7 @@ export default function PostulerOffre({ prospectionId, entrepriseId, posteVise, 
             const etat = etats[cle];
             return (
               <div key={cle} className="prospection-ligne" style={{ padding: 10 }}>
-                <div className="prospection-titre" style={{ fontSize: 16 }}>{o.titre}</div>
+                <div className="prospection-titre" style={{ fontSize: "var(--t-l)" }}>{o.titre}</div>
                 <div className="prospection-meta">
                   {[o.lieu, o.date ? `publiée le ${formaterDateFr(o.date)}` : null, o.source === "base" ? "déjà dans tes offres" : "France Travail"]
                     .filter(Boolean)
@@ -122,7 +122,7 @@ export default function PostulerOffre({ prospectionId, entrepriseId, posteVise, 
                     lienOuvrir(etat.offreId)
                   ) : (
                     <button className="action-btn primary" onClick={() => preparer(o, cle)} disabled={etat?.enCours}>
-                      {etat?.enCours ? "Ajout..." : "Préparer ma candidature"}
+                      {etat?.enCours ? "Ajout…" : "Préparer ma candidature"}
                     </button>
                   )}
                 </div>
@@ -173,7 +173,7 @@ export default function PostulerOffre({ prospectionId, entrepriseId, posteVise, 
                   lienOuvrir(etats.manuel.offreId)
                 ) : (
                   <button className="action-btn primary" onClick={() => ajouter("manuel", { titre, lien, description: description || null })} disabled={etats.manuel?.enCours}>
-                    {etats.manuel?.enCours ? "Ajout..." : "Ajouter à mes offres"}
+                    {etats.manuel?.enCours ? "Ajout…" : "Ajouter à mes offres"}
                   </button>
                 )}
               </div>

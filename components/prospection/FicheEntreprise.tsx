@@ -14,7 +14,7 @@ function Faits({ titre, faits }: { titre: string; faits: FaitSource[] }) {
       <div className="filter-group-label" style={{ marginBottom: 4 }}>
         {titre}
       </div>
-      <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.5 }}>
+      <ul style={{ margin: 0, paddingLeft: 18, fontSize: "var(--t-s)", lineHeight: 1.5 }}>
         {faits.map((f) => (
           <li key={f.texte}>
             {f.texte}{" "}
@@ -40,7 +40,7 @@ export default function FicheEntreprise({ fiche, onAjouterAdresse }: Props) {
           lien, vérifie-le avant de t&apos;en servir. Aucun contact n&apos;a pu en être tiré.
         </p>
       )}
-      <p style={{ margin: "0 0 10px", fontSize: 13.5 }}>
+      <p style={{ margin: "0 0 10px", fontSize: "var(--t-m)" }}>
         {fiche.activite}
         {fiche.site_web && (
           <>
@@ -61,7 +61,7 @@ export default function FicheEntreprise({ fiche, onAjouterAdresse }: Props) {
             <div className="filter-group-label" style={{ marginBottom: 4 }}>
               Postes suggérés
             </div>
-            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.5 }}>
+            <ul style={{ margin: 0, paddingLeft: 18, fontSize: "var(--t-s)", lineHeight: 1.5 }}>
               {fiche.postes_suggeres.map((p) => (
                 <li key={p.poste}>
                   <b>{p.poste}</b> — {p.raison}

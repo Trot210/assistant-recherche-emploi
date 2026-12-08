@@ -59,7 +59,7 @@ export default function ContactLigne({ contact: c, posteCible, recommande, hunte
         {hunterActif && c.email && (
           <>
             <button className="prospection-link-btn" onClick={() => onVerifier(c)} disabled={verificationEnCours !== null}>
-              {verificationEnCours === c.id ? "Vérification..." : "Vérifier"}
+              {verificationEnCours === c.id ? "Vérification…" : "Vérifier"}
             </button>{" "}
           </>
         )}

@@ -183,7 +183,7 @@ export default function EntrepriseRow({
     if (!nom.trim()) return setErreur("Le nom du contact est requis");
     if (email.trim() && !EMAIL_VALIDE.test(email.trim())) return setErreur("Adresse e-mail invalide");
     if (email.trim() && !source.trim()) {
-      return setErreur("Indique d'où vient l'adresse (site de l'entreprise, annuaire public...) : c'est la trace qui te permettra de répondre à une demande RGPD");
+      return setErreur("Indique d'où vient l'adresse (site de l'entreprise, annuaire public…) : c'est la trace qui te permettra de répondre à une demande RGPD");
     }
 
     setErreur(null);
@@ -441,7 +441,7 @@ export default function EntrepriseRow({
       // D'abord les offres déjà publiées (gratuit) : s'il y en a une, rien n'est
       // dépensé et rien n'est rédigé tant que tu n'as pas choisi.
       if (!options.sansVerification) {
-        setPreparation("Recherche des offres déjà publiées...");
+        setPreparation("Recherche des offres déjà publiées…");
         const posteProbable = courante.fiche?.postes_suggeres[0]?.poste ?? (poste === AUTRE ? posteLibre.trim() : poste);
         const offres = await verifierOffres(posteProbable).catch(() => null);
         if (offres?.trouvee) {
@@ -452,7 +452,7 @@ export default function EntrepriseRow({
       }
 
       if (!courante.fiche) {
-        setPreparation("Analyse de l'entreprise...");
+        setPreparation("Analyse de l'entreprise…");
         const res = await fetch(`/api/prospection/entreprises/${entreprise.id}/fiche`, { method: "POST" });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error ?? "Erreur lors de l'analyse");
@@ -472,7 +472,7 @@ export default function EntrepriseRow({
       // chaque recherche consomme le quota mensuel gratuit.
       const domaine = courante.site_web ?? courante.fiche?.site_web;
       if (hunterActif && domaine && !courante.fiche?.hunter_recherche_at && !tous.some((c) => c.email && !c.generique)) {
-        setPreparation("Recherche de contacts (Hunter)...");
+        setPreparation("Recherche de contacts (Hunter)…");
         const res = await fetch(`/api/prospection/entreprises/${entreprise.id}/contacts-hunter`, { method: "POST" });
         const data = await res.json().catch(() => ({}));
         if (res.ok) {
@@ -494,7 +494,7 @@ export default function EntrepriseRow({
       }
       setContactId(destinataire.id);
 
-      setPreparation("Rédaction du message...");
+      setPreparation("Rédaction du message…");
       onMessageCree(await demanderMessage(posteVise, destinataire.id, undefined, options.forcer));
     } catch (e) {
       if (e instanceof ConfirmationPolitique) {
@@ -606,7 +606,7 @@ export default function EntrepriseRow({
             <div className="prospection-actions">
               <button className="action-btn" onClick={analyser} disabled={analyse || preparation !== null}>
                 {analyse
-                  ? "Analyse en cours (environ 20 s)..."
+                  ? "Analyse en cours (environ 20 s)…"
                   : entreprise.fiche
                     ? "Actualiser l'analyse"
                     : "Analyser l'entreprise"}
@@ -618,7 +618,7 @@ export default function EntrepriseRow({
                   disabled={rechercheHunter || !(entreprise.site_web ?? entreprise.fiche?.site_web)}
                   title="Utilise une recherche de ton quota mensuel gratuit Hunter"
                 >
-                  {rechercheHunter ? "Recherche..." : "Chercher des contacts (Hunter)"}
+                  {rechercheHunter ? "Recherche…" : "Chercher des contacts (Hunter)"}
                 </button>
               )}
             </div>
@@ -685,7 +685,7 @@ export default function EntrepriseRow({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               onBlur={() => notes !== (entreprise.notes ?? "") && mettreAJour({ notes: notes.trim() || null })}
-              placeholder="ex : leur gamme bio lancée en septembre, un article lu sur leur démarche RSE..."
+              placeholder="ex : leur gamme bio lancée en septembre, un article lu sur leur démarche RSE…"
             />
           </label>
 
@@ -761,7 +761,7 @@ export default function EntrepriseRow({
                       {p}
                     </option>
                   ))}
-                  <option value={AUTRE}>Autre...</option>
+                  <option value={AUTRE}>Autre…</option>
                 </select>
               </div>
               {poste === AUTRE && (
@@ -794,7 +794,7 @@ export default function EntrepriseRow({
                 </select>
               </div>
               <button className="action-btn primary" onClick={() => rediger()} disabled={redaction || preparation !== null}>
-                {redaction ? "Rédaction en cours..." : "Rédiger le message"}
+                {redaction ? "Rédaction en cours…" : "Rédiger le message"}
               </button>
             </div>
           </div>
@@ -805,7 +805,7 @@ export default function EntrepriseRow({
         <div className="prospection-bloc" style={{ marginTop: 10 }} ref={confirmationRef}>
           <p className="prospection-erreur">{confirmation.raison}</p>
           {confirmation.offres && confirmation.offres.length > 0 && (
-            <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 13.5, lineHeight: 1.7 }}>
+            <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: "var(--t-m)", lineHeight: 1.7 }}>
               {confirmation.offres.map((o) => (
                 <li key={`${o.source}-${o.lien ?? o.titre}-${o.lieu ?? ""}`}>
                   {o.lien ? (

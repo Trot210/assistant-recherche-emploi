@@ -72,7 +72,7 @@ export default function OutilsBoiteMail({ imapActif }: { imapActif: boolean }) {
         <h3>Lettres d&apos;information</h3>
         <p className="prospection-meta">Les lettres reçues ces 30 derniers jours, avec le lien de désinscription quand le mail en fournit un. Le site ne se désinscrit jamais à ta place.</p>
         <button type="button" className="action-btn" disabled={lettresEnCours} onClick={chargerLettres}>
-          {lettresEnCours ? "Lecture..." : lettres ? "Actualiser" : "Voir mes lettres d'information"}
+          {lettresEnCours ? "Lecture…" : lettres ? "Actualiser" : "Voir mes lettres d'information"}
         </button>
         {erreurLettres && <p className="prospection-erreur">{erreurLettres}</p>}
         {lettres && lettres.length === 0 && <p className="prospection-meta">Aucune lettre d&apos;information ces 30 derniers jours.</p>}
@@ -108,7 +108,7 @@ export default function OutilsBoiteMail({ imapActif }: { imapActif: boolean }) {
           encore une action restent en place.
         </p>
         <button type="button" className="action-btn" disabled={archivageEnCours} onClick={() => archiver(true)}>
-          {archivageEnCours && !archivage ? "Lecture..." : "Voir ce qui serait archivé"}
+          {archivageEnCours && !archivage ? "Lecture…" : "Voir ce qui serait archivé"}
         </button>
         {erreurArchivage && <p className="prospection-erreur">{erreurArchivage}</p>}
         {archivage?.erreurs.map((e) => (
@@ -129,7 +129,7 @@ export default function OutilsBoiteMail({ imapActif }: { imapActif: boolean }) {
             ))}
             {archivage.lignes.length > 0 && (
               <button type="button" className="action-btn primary" style={{ marginTop: 8 }} disabled={archivageEnCours} onClick={() => archiver(false)}>
-                {archivageEnCours ? "Archivage..." : `Archiver ces ${archivage.lignes.length} mails`}
+                {archivageEnCours ? "Archivage…" : `Archiver ces ${archivage.lignes.length} mails`}
               </button>
             )}
           </div>

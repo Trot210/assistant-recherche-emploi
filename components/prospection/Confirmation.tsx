@@ -21,7 +21,7 @@ interface Props {
 
 // Confirmation en ligne, dans la carte concernée : le texte dit exactement ce
 // qui sera supprimé et ce qui est conservé avant tout clic irréversible.
-export default function Confirmation({ texte, actions, enCours, erreur, onAnnuler, libelleEnCours = "Suppression..." }: Props) {
+export default function Confirmation({ texte, actions, enCours, erreur, onAnnuler, libelleEnCours = "Suppression…" }: Props) {
   return (
     <div className="prospection-confirmation" role="alertdialog" aria-live="polite">
       {texte && <p>{texte}</p>}
