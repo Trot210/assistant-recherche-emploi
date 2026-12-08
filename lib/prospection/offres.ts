@@ -40,12 +40,30 @@ export function memeEntreprise(nomEntreprise: string, nomEmployeurOffre: string 
   return motsDistinctifs(nomEmployeurOffre).includes(marque);
 }
 
-// Intitulés des cinq métiers visés, et d'eux seuls : category management, trade marketing, chef de produit,
-// grands comptes, achats. Le conseil, l'informatique (« product owner ») et le commercial ou marketing
-// généraliste ramenaient des centaines d'annonces sans rapport. Les mêmes motifs partent vers la base (voir
-// lib/offres-ciblees.ts) : rester sur une syntaxe que PostgreSQL comprend aussi.
-export const TITRE_CIBLE =
-  /category|(chef|cheffe|responsable) de cat[ée]gorie|trade[ -]market|shopper|chef(fe)? de (produit|marque|groupe)|brand manager|key account|grands? comptes?|comptes?[ -]cl[ée]s|\bkam\b|ach[ae]teu(r|se)|\bachats?\b|\bbuyer\b|procurement|sourcing manager|responsable (du )?sourcing|assortiment/i;
+// Intitulés visés. D'abord le cœur de cible : category management, trade marketing, chef de produit, grands
+// comptes, achats. Puis les pistes voisines : marketplaces et e-commerce, marketing opérationnel et promotion,
+// études de marché, pricing et analyse des ventes, retail media. Ces dernières sont écrites étroitement : le
+// conseil, l'informatique (« product owner »), le digital pur et le commercial généraliste ramenaient des
+// centaines d'annonces sans rapport. Les mêmes motifs partent vers la base (voir lib/offres-ciblees.ts) :
+// rester sur une syntaxe que PostgreSQL comprend aussi.
+const COEUR_DE_CIBLE = [
+  /category|(chef|cheffe|responsable) de cat[ée]gorie|trade[ -]market|shopper/,
+  /chef(fe)? de (produit|marque|groupe)|brand manager/,
+  /key account|grands? comptes?|comptes?[ -]cl[ée]s|\bkam\b/,
+  /ach[ae]teu(r|se)|\bachats?\b|\bbuyer\b|procurement|sourcing manager|responsable (du )?sourcing|assortiment/,
+];
+
+const PISTES_ELARGIES = [
+  /market ?place/,
+  /(charg[ée]+( ?\/ ?charg[ée]+| ?\(e\))?|responsable|head of|chef(fe)? de projets?|comptes?|account manager) e-?commerce|e-?commerce manager/,
+  /marketing op[ée]rationnel|promotionnel/,
+  /(chef(fe|\(fe\))?|charg[ée]+( ?\(e\))?) de projets? (marketing|promotion|activation)(?! ?(digital|[ée]ditorial|client & crm|immobili|& acquisition))/,
+  /[ée]tudes? (marketing|de march[ée]|consommateur)|consumer insight/,
+  /(analyste|analyst|responsable|manager|charg[ée]+)[ \/]pricing|pricing (analyst|manager)|analyste (prix|commercial|des ventes)|sales analyst/,
+  /retail m[ée]dia/,
+];
+
+export const TITRE_CIBLE = new RegExp([...COEUR_DE_CIBLE, ...PISTES_ELARGIES].map((m) => m.source).join("|"), "i");
 
 export function offrePertinente(titre: string): boolean {
   return TITRE_CIBLE.test(titre) && !estOffreHorsCible(titre);

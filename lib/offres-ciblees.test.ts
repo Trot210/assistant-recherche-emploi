@@ -29,7 +29,7 @@ describe("motifsSql", () => {
   });
 
   it("garde et écarte les mêmes intitulés que la règle du site", () => {
-    for (const titre of ["Category Manager (H/F)", "Acheteur junior", "Chargé de compte KAM", "Consultant immobilier", "Vendeur en boulangerie", "Garde d'enfants à domicile", "Chef de produit marketing"]) {
+    for (const titre of ["Category Manager (H/F)", "Acheteur junior", "Chargé de compte KAM", "Consultant immobilier", "Vendeur en boulangerie", "Garde d'enfants à domicile", "Chef de produit marketing", "Chef de projet marketing digital", "Chargé d'études de marché", "Account Manager Marketplace", "Chef de projet promotion immobilière", "Préparateur e-commerce"]) {
       const sql = enJs(inclure).test(titre) && !enJs(exclure).test(normaliser(titre));
       expect(sql, titre).toBe(offrePertinente(titre));
     }

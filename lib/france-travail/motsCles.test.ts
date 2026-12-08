@@ -29,6 +29,12 @@ describe("selectionnerLotMotsCles", () => {
     expect(vus).toEqual(new Set(motsCles));
   });
 
+  it("interroge aussi les pistes élargies", () => {
+    for (const mots of ["marketplace", "e-commerce", "marketing opérationnel", "chef de projet marketing", "chargé d'études marketing", "pricing", "analyste commercial", "retail media"]) {
+      expect(TOUS_MOTS_CLES, mots).toContain(mots);
+    }
+  });
+
   it("couvre la liste réelle des mots-clés sur un cycle complet", () => {
     const nbLots = Math.ceil(TOUS_MOTS_CLES.length / TAILLE_LOT_MOTS_CLES);
     const vus = new Set<string>();

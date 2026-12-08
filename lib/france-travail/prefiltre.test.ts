@@ -13,6 +13,9 @@ describe("estOffreHorsCible", () => {
       "Cuisinier (H/F)",
       "Conseiller / Conseillère en assurances (H/F)",
       "Chargé de clientèle particuliers en agence (H/F)",
+      "Préparateur de Commandes CACES 1 en E-commerce (H/F)",
+      "Préparateur/livreur e-commerce H/F",
+      "Préparateur e-commerce H/F",
     ];
     for (const titre of horsCible) expect(estOffreHorsCible(titre), titre).toBe(true);
   });

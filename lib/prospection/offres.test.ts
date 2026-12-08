@@ -51,7 +51,7 @@ describe("offrePertinente", () => {
   });
 });
 
-describe("offrePertinente : cinq métiers seulement", () => {
+describe("offrePertinente : métiers visés", () => {
   it("retient category, trade marketing, chef de produit, grands comptes et achats", () => {
     for (const titre of [
       "Category Manager H/F",
@@ -82,6 +82,72 @@ describe("offrePertinente : cinq métiers seulement", () => {
       "Freelance CRM & Growth Marketing Manager",
       "Responsable Commercial",
       "Chargé de recrutement et sourcing",
+    ]) {
+      expect(offrePertinente(titre), titre).toBe(false);
+    }
+  });
+});
+
+describe("offrePertinente : pistes élargies", () => {
+  it("retient les marketplaces et les postes e-commerce côté vente ou marketing", () => {
+    for (const titre of [
+      "Account Manager Marketplace",
+      "Business developer marketplaces (H/F)",
+      "Chargé / Chargée e-commerce (H/F)",
+      "Chef de projet E-commerce (F/H)",
+      "E-commerce Manager",
+      "Chargé de comptes e-commerce",
+    ]) {
+      expect(offrePertinente(titre), titre).toBe(true);
+    }
+  });
+
+  it("retient le marketing opérationnel et la promotion", () => {
+    for (const titre of [
+      "Responsable marketing opérationnel H/F",
+      "Chef de projet marketing (H/F)",
+      "Chargé (e) de projets marketing",
+      "Chef(fe) de projet activation",
+      "Chargé des opérations promotionnelles",
+    ]) {
+      expect(offrePertinente(titre), titre).toBe(true);
+    }
+  });
+
+  it("retient les études de marché, le pricing, l'analyse des ventes et le retail media", () => {
+    for (const titre of [
+      "Chargé d'études marketing",
+      "Chargé d'études de marché",
+      "Consumer Insights Analyst",
+      "PRICING ANALYST (F/H)",
+      "Analyste prix / Analyste pricing (H/F)",
+      "Responsable Pricing (f/h)",
+      "Analyste commercial",
+      "Sales Analyst",
+      "Account Manager Retail Media",
+    ]) {
+      expect(offrePertinente(titre), titre).toBe(true);
+    }
+  });
+
+  it("écarte l'informatique, le digital pur et la préparation de commandes", () => {
+    for (const titre of [
+      "Product Owner E-commerce",
+      "Développeur Back-End - Plateforme e-commerce",
+      "Préparateur e-commerce H/F",
+      "Employé commercial e-commerce",
+      "Assistant(e) SAV & E-commerce",
+      "Chef de Projet Marketing Digital H/F",
+      "Chef de projet Marketing éditorial & Planning stratégique",
+      "Assistant chef de projet Marketing Client & CRM",
+      "Chargé de projet Growth Marketing & Acquisition",
+      "Chef de projet promotion immobilière",
+      "Chargé de promotion et recrutement étudiants",
+      "Machine Learning Engineer, pricing dynamique",
+      "Analytics Engineer Pricing",
+      "Ingénieur Support Applicatif - Market Data / Finance de Marché",
+      "Chargé d'études techniques",
+      "Chargé de clientèle",
     ]) {
       expect(offrePertinente(titre), titre).toBe(false);
     }

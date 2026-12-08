@@ -27,6 +27,7 @@ export const MOTIFS_HORS_CIBLE: RegExp[] = [
   /\bvendeu\w+\b/,
   /\bcaissi\w+\b/,
   /\bhote\w* de caisse\b/,
+  /\bpreparat\w* (livreur |de commandes? |e commerce|drive)/,
   /\bconseill\w* (de vente|commercial\w* en)\b/,
   // Santé / services à la personne
   /\baide a domicile\b/,
