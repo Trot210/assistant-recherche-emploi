@@ -509,35 +509,93 @@ select {
   font-weight: 600;
 }
 
-/* overlay + panel */
-.overlay {
-  display: none;
+/* fiche d'une offre : fenêtre modale collée au bord droit */
+.fiche {
   position: fixed;
-  inset: 0;
-  background: rgba(20, 22, 18, 0.42);
-  z-index: 40;
-}
-.overlay.show {
-  display: block;
-}
-.panel {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0 0 0 auto;
   width: min(480px, 100%);
-  background: var(--paper);
-  z-index: 41;
-  transform: translateX(100%);
-  transition: transform 0.22s ease;
-  overflow-y: auto;
+  height: 100dvh;
+  max-width: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-left: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
 }
-.panel.show {
-  transform: translateX(0);
+.fiche[open] {
+  display: flex;
+  flex-direction: column;
+  animation: fiche-entree 0.22s ease;
 }
-.panel-inner {
-  padding: 26px 26px 60px;
+@keyframes fiche-entree {
+  from {
+    transform: translateX(100%);
+  }
+}
+.fiche::backdrop {
+  background: rgba(20, 22, 18, 0.42);
+}
+body:has(.fiche[open]) {
+  overflow: hidden;
+}
+.fiche > .close-btn {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  right: 16px;
+  z-index: 2;
+  margin: 0;
+  float: none;
+  background: var(--paper);
+}
+.fiche-corps {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(26px + env(safe-area-inset-top)) 26px 20px;
+}
+.fiche-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.fiche-actions .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 8px 12px;
+  font-size: 13px;
+  text-decoration: none;
+}
+.fiche-actions .btn-primary {
+  flex: 1 0 auto;
+}
+.fiche-actions .btn-outline {
+  border-color: var(--line);
+}
+.fiche-actions .prospection-erreur {
+  flex-basis: 100%;
+  margin: 0;
+}
+.fiche-actions .already-sent {
+  flex: 0 1 auto;
+  font-size: 11.5px;
+  text-align: right;
+}
+.fiche-description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.fiche-description.repliee {
+  max-height: 12lh;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+.btn-link.fiche-supprimer {
+  color: var(--brick);
 }
 .close-btn {
   background: none;
@@ -568,14 +626,15 @@ select {
   font-style: normal;
   letter-spacing: 0.08em;
 }
-.panel h2 {
+.fiche h2 {
   font-family: var(--font-condensed);
   font-weight: 700;
   font-size: 28px;
   margin: 0 0 4px;
   clear: both;
+  text-wrap: balance;
 }
-.panel .p-company {
+.fiche .p-company {
   font-size: 14.5px;
   color: var(--ink-soft);
   margin: 0 0 20px;
@@ -828,9 +887,6 @@ select {
   flex-shrink: 0;
   font-size: 12px;
   padding: 7px 9px;
-}
-.mark-sent-row {
-  margin-top: 6px;
 }
 .already-sent {
   font-size: 12.5px;
@@ -1310,10 +1366,6 @@ a,
   .brand-title {
     font-size: 36px;
   }
-  .panel {
-    width: 100%;
-  }
-
   .wrap {
     padding: 22px max(16px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
@@ -1406,9 +1458,6 @@ a,
     top: 8px;
     z-index: 5;
     background: var(--paper);
-  }
-  .panel {
-    padding-bottom: env(safe-area-inset-bottom);
   }
   /* Les onglets restent collés en haut de l'écran quand on fait défiler : on change de section sans remonter. */
   .prospection-tabs {
@@ -1874,12 +1923,175 @@ a,
   }
 }
 
+/* liste des entreprises à prospecter */
+.barre-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.barre-liste input {
+  flex: 1 1 240px;
+  min-width: 0;
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.app .barre-liste input {
+  border-radius: 9px;
+}
+.barre-liste select {
+  font: inherit;
+  font-size: 13.5px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.app .barre-liste select {
+  border-radius: 9px;
+}
+@media (max-width: 640px) {
+  /* Ligne repliée : une identité et un bouton. Statut et suppression apparaissent une fois ouverte. */
+  .app .entreprise > .prospection-ligne-tete {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .app .entreprise .entreprise-identite {
+    flex: 1 1 0;
+    gap: 10px;
+  }
+  .app .entreprise .entreprise-identite > div {
+    min-width: 0;
+  }
+  .app .entreprise > .prospection-ligne-tete > .prospection-actions {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+  }
+  .app .entreprise > .prospection-ligne-tete > .prospection-actions > .action-btn {
+    padding: 0 12px;
+  }
+  .app .entreprise:not(.ouverte) > .prospection-ligne-tete > .prospection-actions > select,
+  .app .entreprise:not(.ouverte) > .prospection-ligne-tete > .prospection-actions > .prospection-croix {
+    display: none;
+  }
+  .app .entreprise:not(.ouverte) .entreprise-meta {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app .entreprise:not(.ouverte) .entreprise-pourquoi {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  /* Le bouton garde son nom « Ouvrir » (lu par les lecteurs d'écran), seule la flèche se voit. */
+  .app .entreprise:not(.ouverte) > .prospection-ligne-tete > .prospection-actions > .action-btn {
+    width: 40px;
+    padding: 0;
+    font-size: 0;
+  }
+  .app .entreprise:not(.ouverte) > .prospection-ligne-tete > .prospection-actions > .action-btn::after {
+    content: "›" / "";
+    font-size: 22px;
+    line-height: 1;
+  }
+  .app .entreprise.ouverte > .prospection-ligne-tete {
+    flex-wrap: wrap;
+  }
+  .app .entreprise.ouverte .entreprise-identite {
+    flex-basis: 100%;
+  }
+  .app .entreprise.ouverte > .prospection-ligne-tete > .prospection-actions {
+    width: 100%;
+  }
+  .app .entreprise.ouverte > .prospection-ligne-tete > .prospection-actions > select {
+    flex: 1;
+    min-width: 0;
+  }
+  .app .entreprise.ouverte > .prospection-ligne-tete > .prospection-actions > .action-btn {
+    flex: 0 0 auto;
+  }
+  .app .barre-liste > .action-btn {
+    flex: 1 0 100%;
+  }
+  .app .barre-liste select {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+}
+.app .prospection-ligne.entreprise {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.entreprise-identite {
+  flex: 1 1 320px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.note-priorite {
+  flex-shrink: 0;
+  min-width: 34px;
+  padding: 5px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+.note-priorite.haute {
+  border-color: transparent;
+  background: var(--emerald-bg);
+  color: var(--emerald);
+}
+.entreprise-pourquoi {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.entreprise-pourquoi > span + span::before {
+  content: " · ";
+}
+.entreprise-alerte {
+  color: var(--ambre-texte);
+}
+.entreprise-atouts {
+  color: var(--emerald);
+}
+.legende-note {
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.legende-note summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+.legende-note ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  line-height: 1.7;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .panel,
   .card {
     transition: none;
+  }
+  .fiche[open] {
+    animation: none;
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculerPriorite, resumerPriorite, type EntreeScore } from "@/lib/prospection/priorite";
+import { calculerPriorite, expliquerPriorite, resumerPriorite, type EntreeScore } from "@/lib/prospection/priorite";
 
 const base = (e: Partial<EntreeScore["entreprise"]> = {}): EntreeScore["entreprise"] => ({
   statut: "a_analyser",
@@ -100,5 +100,38 @@ describe("resumerPriorite", () => {
 
   it("explique une exclusion", () => {
     expect(resumerPriorite({ score: 0, raisons: [], freins: ["écartée ou « ne plus contacter »"], exclue: true })).toContain("écartée");
+  });
+});
+
+describe("expliquerPriorite", () => {
+  const expliquer = (e: Partial<EntreeScore["entreprise"]> = {}, contacts = [contact()], nbMessages = 0) =>
+    expliquerPriorite(calculerPriorite({ entreprise: base(e), contacts, nbMessages }));
+
+  it("dit d'abord ce qui distingue l'entreprise : le contact, puis le lieu, la taille et le secteur", () => {
+    expect(expliquer()).toEqual({
+      alertes: [],
+      atouts: ["décideur trouvé (vérifié)", "proche (92)", "grande structure", "secteur cible"],
+      manques: [],
+    });
+  });
+
+  it("regroupe les informations de contact en une seule mention", () => {
+    const simple = contact({ poste: null, email_verification: null });
+    expect(expliquer({ departement: "94", contact_interne: "un ancien collègue" }, [simple]).atouts.slice(0, 3)).toEqual([
+      "contact interne",
+      "contact nominatif",
+      "Île-de-France (94)",
+    ]);
+  });
+
+  it("nomme ce qui manque pour monter dans la liste", () => {
+    expect(expliquer({ tranche_effectif: "11" }, []).manques).toEqual(["petite structure", "pas encore de contact"]);
+  });
+
+  it("met à part ce qui doit faire hésiter avant d'écrire", () => {
+    expect(expliquer({ offre_reperee_titre: "Chef de produit" }, [contact()], 1).alertes).toEqual([
+      "offre publiée : postule plutôt",
+      "déjà contactée",
+    ]);
   });
 });

@@ -14,7 +14,7 @@ import type { ContactEntreprise, Entreprise, Prospection } from "@/types/prospec
 import FicheEntreprise from "./FicheEntreprise";
 import OffresEntreprise from "./OffresEntreprise";
 import TrouverAdresse from "./TrouverAdresse";
-import { resumerPriorite, type Priorite } from "@/lib/prospection/priorite";
+import { expliquerPriorite, resumerPriorite, type Priorite } from "@/lib/prospection/priorite";
 import Confirmation from "./Confirmation";
 import ContactLigne from "./ContactLigne";
 import {
@@ -507,27 +507,40 @@ export default function EntrepriseRow({
     }
   }
 
+  const note = priorite && !priorite.exclue ? priorite : null;
+  const pourquoi = note ? expliquerPriorite(note) : null;
+
   return (
-    <div className={`prospection-ligne${entreprise.statut === "retenue" ? " ok" : ""}`}>
+    <div className={`prospection-ligne entreprise${entreprise.statut === "retenue" ? " ok" : ""}${ouvert ? " ouverte" : ""}`}>
       <div className="prospection-ligne-tete">
-        <div>
+        <div className="entreprise-identite">
+          {note && (
+            <span className={`note-priorite${note.score >= 60 ? " haute" : ""}`} title={resumerPriorite(note)}>
+              <span className="sr-only">Priorité </span>
+              {note.score}
+            </span>
+          )}
+          <div>
           <div className="prospection-titre">
             {entreprise.nom}
             {entreprise.politique_candidature && (
               <span className="prospection-meta"> · {libellePolitique(entreprise.politique_candidature)}</span>
             )}
           </div>
-          <div className="prospection-meta">
-            {[entreprise.secteur, entreprise.commune, libelleTranche(entreprise.tranche_effectif)]
+          <div className="prospection-meta entreprise-meta">
+            {[entreprise.commune, libelleTranche(entreprise.tranche_effectif), entreprise.secteur]
               .filter(Boolean)
               .join(" · ")}
             {nbMessages > 0 && ` · ${nbMessages} message(s)`}
           </div>
-          {priorite && !priorite.exclue && (
-            <div className="prospection-meta" title={resumerPriorite(priorite)}>
-              Priorité {priorite.score}/100 — {resumerPriorite(priorite)}
+          {pourquoi && (
+            <div className="entreprise-pourquoi">
+              {pourquoi.alertes.length > 0 && <span className="entreprise-alerte">{pourquoi.alertes.join(" · ")}</span>}
+              {pourquoi.atouts.length > 0 && <span className="entreprise-atouts">+ {pourquoi.atouts.join(", ")}</span>}
+              {pourquoi.manques.length > 0 && <span>{pourquoi.manques.join(", ")}</span>}
             </div>
           )}
+          </div>
         </div>
         <div className="prospection-actions">
           <select
@@ -541,7 +554,7 @@ export default function EntrepriseRow({
               </option>
             ))}
           </select>
-          <button className="action-btn" onClick={() => setOuvert((v) => !v)}>
+          <button className="action-btn" aria-expanded={ouvert} onClick={() => setOuvert((v) => !v)}>
             {ouvert ? "Fermer" : "Ouvrir"}
           </button>
           <button

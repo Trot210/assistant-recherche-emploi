@@ -135,3 +135,40 @@ export function resumerPriorite(p: Priorite): string {
   const plus = p.raisons.length > 0 ? p.raisons.join(", ") : "aucun atout particulier";
   return p.freins.length > 0 ? `${plus} — mais : ${p.freins.join(", ")}` : plus;
 }
+
+// Rappel des pondérations ci-dessus, affiché sous la liste : à garder en phase avec les règles.
+export const BAREME = [
+  "Secteur cible : +25 (secteur proche +15, autre +10)",
+  "Taille : jusqu’à +20 pour une grande structure",
+  "Siège : +15 à Paris, dans le 92 ou le 93, +10 dans le 94 ou le 95",
+  "Contact : +12 nominatif, +10 si l’adresse est vérifiée, +8 s’il décide du poste",
+  "Quelqu’un que tu connais sur place : +10",
+  "En moins : offre déjà publiée −25, candidatures spontanées refusées −40, déjà contactée −50",
+];
+
+// Freins qui expliquent une note basse sans déconseiller d’écrire ; les autres sont des alertes.
+const MANQUES: Record<string, string> = {
+  "petite structure": "petite structure",
+  "seulement une adresse générique": "adresse générique seulement",
+  "aucun contact joignable": "pas encore de contact",
+};
+
+// Version courte des raisons, pour la ligne d’une entreprise dans la liste.
+export function expliquerPriorite({ raisons, freins }: Priorite): { alertes: string[]; atouts: string[]; manques: string[] } {
+  const a = (raison: string) => raisons.includes(raison);
+  const atouts: string[] = [];
+  if (a("contact interne")) atouts.push("contact interne");
+  if (a("contact nominatif")) {
+    const qui = a("contact décideur du poste") ? "décideur trouvé" : "contact nominatif";
+    atouts.push(a("adresse vérifiée") ? `${qui} (vérifié)` : qui);
+  }
+  const siege = raisons.find((r) => r.startsWith("siège"));
+  if (siege) atouts.push(siege.replace("siège proche", "proche").replace("siège en ", ""));
+  if (a("grande structure")) atouts.push("grande structure");
+  atouts.push(...raisons.filter((r) => r.startsWith("secteur")));
+  return {
+    alertes: freins.filter((f) => !(f in MANQUES)),
+    atouts,
+    manques: freins.filter((f) => f in MANQUES).map((f) => MANQUES[f]),
+  };
+}

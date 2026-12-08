@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { OffreAvecDetails } from "@/types/dashboard";
 import {
   paletteScore,
@@ -10,11 +10,13 @@ import {
   libelleTypeContrat,
   estStageOuAlternance,
 } from "@/lib/dashboard-utils";
+import { descriptionLongue, nettoyerDescription } from "@/lib/description-offre";
 
 interface Props {
   offre: OffreAvecDetails;
   chargement: "cv" | "lm" | "message" | "score" | null;
   avertissements: string[];
+  erreur: string | null;
   onFermer: () => void;
   onGenererCv: () => void;
   onGenererLettre: () => void;
@@ -28,6 +30,7 @@ export default function OfferPanel({
   offre,
   chargement,
   avertissements,
+  erreur,
   onFermer,
   onGenererCv,
   onGenererLettre,
@@ -37,8 +40,28 @@ export default function OfferPanel({
   onSupprimer,
 }: Props) {
   const palette = offre.score ? paletteScore(offre.score.score) : null;
-  const envoyee = offre.candidature?.statut === "envoyee";
+  // Dès qu'une candidature est partie (ou a eu une suite), on ne propose plus de la marquer.
+  const traitee = Boolean(offre.candidature && offre.candidature.statut !== "a_traiter");
+  const description = offre.description ? nettoyerDescription(offre.description) : null;
+  const longue = description !== null && descriptionLongue(description);
+  const [entiere, setEntiere] = useState(false);
+  const cvPret = Boolean(offre.candidature?.cv_genere_url);
+  const lettrePrete = Boolean(offre.candidature?.lm_generee_url);
   const [copie, setCopie] = useState(false);
+  const dialogue = useRef<HTMLDialogElement>(null);
+  const controle = useRef<HTMLDivElement>(null);
+
+  // Fenêtre modale native : le clavier reste dans la fiche, la page derrière est inerte
+  // et le focus revient à sa place à la fermeture (effet « layout » : la fenêtre est encore là).
+  useLayoutEffect(() => {
+    const d = dialogue.current;
+    d?.showModal();
+    return () => d?.close();
+  }, []);
+
+  useEffect(() => {
+    if (avertissements.length > 0) controle.current?.scrollIntoView({ block: "nearest" });
+  }, [avertissements]);
 
   async function copierMessage() {
     if (!offre.candidature?.message_motivation) return;
@@ -48,14 +71,21 @@ export default function OfferPanel({
   }
 
   return (
-    <>
-      <div className="overlay show" onClick={onFermer} />
-      <div className="panel show">
-        <div className="panel-inner">
-          <button className="close-btn" onClick={onFermer} aria-label="Fermer">
-            ✕
-          </button>
-
+    <dialog
+      ref={dialogue}
+      className="fiche"
+      aria-labelledby="fiche-titre"
+      onCancel={(e) => {
+        e.preventDefault();
+        onFermer();
+      }}
+      // Un clic sur le fond assombri vise la fenêtre elle-même ; son contenu la remplit entièrement.
+      onClick={(e) => e.target === e.currentTarget && onFermer()}
+    >
+      <button type="button" className="close-btn" onClick={onFermer} aria-label="Fermer">
+        ✕
+      </button>
+      <div className="fiche-corps">
           {offre.score && palette ? (
             <div className="panel-tag" style={{ background: palette.bg, color: palette.text }}>
               <b>{offre.score.score}%</b>
@@ -64,12 +94,12 @@ export default function OfferPanel({
           ) : (
             <div style={{ marginBottom: 18, clear: "both" }}>
               <button className="btn btn-outline" onClick={onNoter} disabled={chargement === "score"}>
-                {chargement === "score" ? "Notation en cours..." : "Noter cette offre"}
+                {chargement === "score" ? "Notation en cours…" : "Noter cette offre"}
               </button>
             </div>
           )}
 
-          <h2>{offre.titre}</h2>
+          <h2 id="fiche-titre">{offre.titre}</h2>
           <p className="p-company">
             {offre.entreprise ?? "Entreprise non précisée"} · {offre.localisation ?? "Localisation non précisée"} ·{" "}
             <span className="source">{libelleSource(offre.source)}</span>{" "}
@@ -83,11 +113,14 @@ export default function OfferPanel({
 
           <div className="panel-section">
             <h3>Description du poste</h3>
-            <p>
-              {offre.description === undefined
-                ? "Chargement..."
-                : (offre.description ?? "Aucune description disponible.")}
+            <p className={`fiche-description${longue && !entiere ? " repliee" : ""}`}>
+              {offre.description === undefined ? "Chargement…" : (description ?? "Aucune description disponible.")}
             </p>
+            {longue && (
+              <button type="button" className="btn-link" aria-expanded={entiere} onClick={() => setEntiere((v) => !v)}>
+                {entiere ? "Réduire la description" : "Lire toute la description"}
+              </button>
+            )}
           </div>
 
           {offre.score && (
@@ -121,7 +154,7 @@ export default function OfferPanel({
           )}
 
           {avertissements.length > 0 && (
-            <div className="panel-section">
+            <div className="panel-section" ref={controle}>
               <h3>⚠ Contrôle qualité — à relire</h3>
               {avertissements.map((a, i) => (
                 <div key={i} className="list-item gap">
@@ -134,45 +167,44 @@ export default function OfferPanel({
 
           <div className="panel-section">
             <h3>Documents</h3>
-            <div>
-              {offre.candidature?.cv_genere_url || offre.candidature?.lm_generee_url ? (
-                <>
-                  {offre.candidature?.cv_genere_url && (
-                    <div className="doc-row">
-                      <div>
-                        <span className="doc-name">CV adapté</span>
-                        <span className="doc-meta">Prêt</span>
-                      </div>
-                      <a
-                        className="doc-dl"
-                        href={`/api/documents/${offre.id}/cv`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Télécharger
-                      </a>
-                    </div>
-                  )}
-                  {offre.candidature?.lm_generee_url && (
-                    <div className="doc-row">
-                      <div>
-                        <span className="doc-name">Lettre de motivation</span>
-                        <span className="doc-meta">Prête</span>
-                      </div>
-                      <a
-                        className="doc-dl"
-                        href={`/api/documents/${offre.id}/lettre`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Télécharger
-                      </a>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <p className="no-docs">Aucun document généré pour l&apos;instant.</p>
+            {cvPret && (
+              <div className="doc-row">
+                <div>
+                  <span className="doc-name">CV adapté</span>
+                  <span className="doc-meta">Prêt</span>
+                </div>
+                <a className="doc-dl" href={`/api/documents/${offre.id}/cv`} target="_blank" rel="noopener noreferrer">
+                  Télécharger
+                </a>
+              </div>
+            )}
+            {lettrePrete && (
+              <div className="doc-row">
+                <div>
+                  <span className="doc-name">Lettre de motivation</span>
+                  <span className="doc-meta">Prête</span>
+                </div>
+                <a className="doc-dl" href={`/api/documents/${offre.id}/lettre`} target="_blank" rel="noopener noreferrer">
+                  Télécharger
+                </a>
+              </div>
+            )}
+            <div className="actions">
+              {cvPret && (
+                <button type="button" className="btn btn-outline" onClick={onGenererCv} disabled={chargement === "cv"}>
+                  {chargement === "cv" ? "Génération…" : "Refaire le CV"}
+                </button>
               )}
+              <button type="button" className="btn btn-outline" onClick={onGenererLettre} disabled={chargement === "lm"}>
+                {chargement === "lm" ? "Génération…" : lettrePrete ? "Refaire la lettre" : "Générer une lettre de motivation"}
+              </button>
+              <button type="button" className="btn btn-outline" onClick={onGenererMessage} disabled={chargement === "message"}>
+                {chargement === "message"
+                  ? "Génération…"
+                  : offre.candidature?.message_motivation
+                    ? "Régénérer le message court"
+                    : "Générer un message de motivation court"}
+              </button>
             </div>
           </div>
 
@@ -190,53 +222,47 @@ export default function OfferPanel({
           )}
 
           <div className="panel-section">
-            <h3>Candidature</h3>
-            <div className="actions">
-              <button className="btn btn-primary" onClick={onGenererCv} disabled={chargement === "cv"}>
-                {chargement === "cv" ? "Génération..." : "Générer un CV adapté"}
-              </button>
-              <button className="btn btn-outline" onClick={onGenererLettre} disabled={chargement === "lm"}>
-                {chargement === "lm" ? "Génération..." : "Générer une lettre de motivation"}
-              </button>
-              <button className="btn btn-outline" onClick={onGenererMessage} disabled={chargement === "message"}>
-                {chargement === "message"
-                  ? "Génération..."
-                  : offre.candidature?.message_motivation
-                    ? "Régénérer le message court"
-                    : "Générer un message de motivation court"}
-              </button>
-              <a className="btn-link" href={offre.lien_original} target="_blank" rel="noopener noreferrer">
-                Voir l&apos;annonce originale sur {libelleSource(offre.source)} ({domaine(offre.lien_original)}) ↗
-              </a>
-              <div className="mark-sent-row">
-                {envoyee ? (
-                  <span className="already-sent">
-                    Candidature enregistrée le{" "}
-                    {offre.candidature?.date_envoi
-                      ? new Date(offre.candidature.date_envoi).toLocaleDateString("fr-FR")
-                      : ""}
-                  </span>
-                ) : (
-                  <button className="btn btn-outline" onClick={onMarquerEnvoyee}>
-                    Marquer comme envoyée
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="panel-section">
-            <button
-              type="button"
-              className="btn-link"
-              style={{ color: "var(--brick)", cursor: "pointer" }}
-              onClick={onSupprimer}
-            >
+            <button type="button" className="btn-link fiche-supprimer" onClick={onSupprimer}>
               Supprimer cette offre
             </button>
           </div>
-        </div>
       </div>
-    </>
+
+      <div className="fiche-actions">
+        {erreur && (
+          <p className="prospection-erreur" role="alert">
+            {erreur}
+          </p>
+        )}
+        {cvPret ? (
+          <a className="btn btn-primary" href={`/api/documents/${offre.id}/cv`} target="_blank" rel="noopener noreferrer">
+            Télécharger le CV
+          </a>
+        ) : (
+          <button type="button" className="btn btn-primary" onClick={onGenererCv} disabled={chargement === "cv"}>
+            {chargement === "cv" ? "Génération…" : "Créer le CV"}
+          </button>
+        )}
+        <a
+          className="btn btn-outline"
+          href={offre.lien_original}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`${libelleSource(offre.source)} (${domaine(offre.lien_original)})`}
+        >
+          Annonce ↗
+        </a>
+        {traitee ? (
+          <span className="already-sent">
+            Enregistrée
+            {offre.candidature?.date_envoi ? ` le ${new Date(offre.candidature.date_envoi).toLocaleDateString("fr-FR")}` : ""}
+          </span>
+        ) : (
+          <button type="button" className="btn btn-outline" onClick={onMarquerEnvoyee}>
+            J&apos;ai postulé
+          </button>
+        )}
+      </div>
+    </dialog>
   );
 }

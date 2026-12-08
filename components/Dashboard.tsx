@@ -685,7 +685,9 @@ export default function Dashboard() {
 
       {offreDetail && (
         <OfferPanel
+          key={offreDetail.id}
           offre={offreDetail}
+          erreur={erreur}
           chargement={actionEnCours?.offreId === offreDetail.id ? actionEnCours.type : null}
           avertissements={avertissements}
           onFermer={() => {

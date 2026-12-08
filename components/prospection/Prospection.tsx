@@ -18,7 +18,8 @@ import Bilan from "./Bilan";
 import MessageEnvoye from "./MessageEnvoye";
 import ReponsesPanel from "./ReponsesPanel";
 import CoutClaude from "@/components/CoutClaude";
-import { calculerPriorite, type Priorite } from "@/lib/prospection/priorite";
+import { BAREME, calculerPriorite, type Priorite } from "@/lib/prospection/priorite";
+import { filtrerEntreprises, trierParScore } from "@/lib/prospection/liste-entreprises";
 
 export type Onglet = "entreprises" | "messages" | "relances" | "bilan";
 export type FiltreMessages = "en_cours" | "programmes" | "envoyes" | "tous";
@@ -39,11 +40,10 @@ interface Props {
 // grossir, il faudrait paginer côté base comme le dashboard des offres.
 export default function Prospection({ userId, hunterActif, smtpActif, imapActif, ongletInitial, filtreInitial }: Props) {
   const supabase = useMemo(() => createClient(), []);
-  // Coût Claude et CV : repliés sur téléphone (la liste passe avant), ouverts sur grand écran.
-  const [reglagesOuverts, setReglagesOuverts] = useState(false);
-  useEffect(() => {
-    setReglagesOuverts(window.matchMedia("(min-width: 641px)").matches);
-  }, []);
+  // Coût Claude et CV : repliés en bas de page, la liste passe avant. Chargés à la première ouverture.
+  const [reglagesVus, setReglagesVus] = useState(false);
+  const [recherche, setRecherche] = useState("");
+  const [trouver, setTrouver] = useState(false);
   const [onglet, setOnglet] = useState<Onglet>(ongletInitial ?? "entreprises");
   const [filtreMessages, setFiltreMessages] = useState<FiltreMessages>(filtreInitial ?? "en_cours");
   const [entreprises, setEntreprises] = useState<Entreprise[]>([]);
@@ -53,7 +53,7 @@ export default function Prospection({ userId, hunterActif, smtpActif, imapActif,
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
   const [voirEcartees, setVoirEcartees] = useState(false);
-  const [tri, setTri] = useState<TriEntreprises>("recentes");
+  const [tri, setTri] = useState<TriEntreprises>("priorite");
   const [relanceEnCours, setRelanceEnCours] = useState<string | null>(null);
   const [cvs, setCvs] = useState<Record<Langue, CvInfo | null>>({ fr: null, en: null });
 
@@ -112,8 +112,9 @@ export default function Prospection({ userId, hunterActif, smtpActif, imapActif,
   }, [entreprises, contacts, prospections]);
   const entreprisesAffichees = useMemo(() => {
     const liste = voirEcartees && entreprisesEcartees.length > 0 ? entreprisesEcartees : entreprisesActives;
-    return tri === "priorite" ? [...liste].sort((a, b) => (priorites.get(b.id)?.score ?? 0) - (priorites.get(a.id)?.score ?? 0)) : liste;
-  }, [voirEcartees, entreprisesEcartees, entreprisesActives, tri, priorites]);
+    const trouvees = filtrerEntreprises(liste, recherche);
+    return tri === "priorite" ? trierParScore(trouvees, (e) => priorites.get(e.id)?.score) : trouvees;
+  }, [voirEcartees, entreprisesEcartees, entreprisesActives, recherche, tri, priorites]);
   const entrepriseParId = useMemo(() => new Map(entreprises.map((e) => [e.id, e])), [entreprises]);
   const contactParId = useMemo(() => new Map(contacts.map((c) => [c.id, c])), [contacts]);
 
@@ -200,40 +201,18 @@ export default function Prospection({ userId, hunterActif, smtpActif, imapActif,
     <div className="wrap app">
       <Navigation sousTitre="Candidatures spontanées" />
 
-      <div className="stats">
-        <div className="stat">
-          <b>{stats.entreprises}</b>
-          <span>entreprises ciblées</span>
-        </div>
-        <div className="stat">
-          <b>{stats.aTraiter}</b>
-          <span>messages à traiter</span>
-        </div>
-        <div className="stat">
-          <b>{stats.envoyes}</b>
-          <span>messages envoyés</span>
-        </div>
-        <div className="stat">
-          <b>{stats.taux === null ? "—" : `${stats.taux} %`}</b>
-          <span>taux de réponse ({stats.reponses})</span>
-        </div>
-        <div className="stat">
-          <b>{stats.relancesDues}</b>
-          <span>relances à faire</span>
-        </div>
-      </div>
+      <p className="resume-liste">
+        <b>{stats.envoyes}</b> message{stats.envoyes > 1 ? "s" : ""} envoyé{stats.envoyes > 1 ? "s" : ""}
+        {stats.taux !== null && (
+          <>
+            {" · "}
+            <b>{stats.taux}&nbsp;%</b> de réponses ({stats.reponses})
+          </>
+        )}
+      </p>
 
+      <CoutClaude alerteSeulement />
       {erreur && <p className="prospection-erreur" style={{ marginBottom: 14 }}>{erreur}</p>}
-
-      <details
-        className="prospection-bloc"
-        open={reglagesOuverts}
-        onToggle={(e) => setReglagesOuverts((e.currentTarget as HTMLDetailsElement).open)}
-      >
-        <summary style={{ cursor: "pointer", fontWeight: 600 }}>Coût Claude et mes CV</summary>
-        <CoutClaude />
-        <CvReference cvs={cvs} onChange={chargerCv} />
-      </details>
 
       <div className="prospection-tabs">
         {(
@@ -254,40 +233,60 @@ export default function Prospection({ userId, hunterActif, smtpActif, imapActif,
 
       {!chargement && onglet === "entreprises" && (
         <>
-          <RechercheEntreprises
-            userId={userId}
-            onImportees={(nouvelles) => setEntreprises((liste) => [...nouvelles, ...liste])}
-          />
-          <EmployeursQuiRecrutent
-            entreprises={entreprises}
-            onCiblee={(e) =>
-              setEntreprises((liste) => (liste.some((x) => x.id === e.id) ? liste.map((x) => (x.id === e.id ? e : x)) : [e, ...liste]))
-            }
-          />
-          <div className="prospection-liste">
-            <div className="chip-row">
-              <span className="filter-group-label">Ordre</span>
-              <button className={`chip${tri === "recentes" ? " active" : ""}`} onClick={() => setTri("recentes")}>
-                Plus récentes
-              </button>
-              <button className={`chip${tri === "priorite" ? " active" : ""}`} onClick={() => setTri("priorite")}>
-                Priorité
-              </button>
-            </div>
+          <div className="barre-liste">
+            <input
+              type="search"
+              value={recherche}
+              onChange={(e) => setRecherche(e.target.value)}
+              placeholder="Entreprise, ville, secteur…"
+              aria-label="Chercher dans mes entreprises"
+              autoComplete="off"
+            />
+            <button type="button" className="action-btn" aria-expanded={trouver} onClick={() => setTrouver((v) => !v)}>
+              {trouver ? "Fermer la recherche" : "+ Trouver des entreprises"}
+            </button>
+            <select value={tri} onChange={(e) => setTri(e.target.value as TriEntreprises)} aria-label="Ordre de la liste">
+              <option value="priorite">Priorité d&apos;abord</option>
+              <option value="recentes">Plus récentes</option>
+            </select>
             {entreprisesEcartees.length > 0 && (
-              <div className="chip-row">
-                <button className={`chip${!voirEcartees ? " active" : ""}`} onClick={() => setVoirEcartees(false)}>
-                  Actives ({entreprisesActives.length})
-                </button>
-                <button className={`chip${voirEcartees ? " active" : ""}`} onClick={() => setVoirEcartees(true)}>
-                  Écartées ({entreprisesEcartees.length})
-                </button>
-              </div>
+              <button
+                type="button"
+                className={`chip${voirEcartees ? " active" : ""}`}
+                aria-pressed={voirEcartees}
+                onClick={() => setVoirEcartees((v) => !v)}
+              >
+                Écartées ({entreprisesEcartees.length})
+              </button>
             )}
+          </div>
+          {/* Masqué plutôt que démonté : les résultats d'une recherche restent là si on referme. */}
+          <div hidden={!trouver && entreprises.length > 0}>
+            <RechercheEntreprises
+              userId={userId}
+              onImportees={(nouvelles) => setEntreprises((liste) => [...nouvelles, ...liste])}
+            />
+            <EmployeursQuiRecrutent
+              entreprises={entreprises}
+              onCiblee={(e) =>
+                setEntreprises((liste) => (liste.some((x) => x.id === e.id) ? liste.map((x) => (x.id === e.id ? e : x)) : [e, ...liste]))
+              }
+            />
+          </div>
+          <details className="legende-note">
+            <summary>La note sur 100 dit à qui écrire en premier</summary>
+            <ul>
+              {BAREME.map((regle) => (
+                <li key={regle}>{regle}</li>
+              ))}
+            </ul>
+          </details>
+          <div className="prospection-liste">
             {entreprisesAffichees.length === 0 && (
               <p className="track-empty">
-                Aucune entreprise pour l&apos;instant. Lance une recherche ci-dessus et importe celles qui
-                t&apos;intéressent.
+                {recherche.trim()
+                  ? "Aucune entreprise de ta liste ne correspond à cette recherche."
+                  : "Aucune entreprise pour l\u2019instant. Lance une recherche ci-dessus et importe celles qui t\u2019intéressent."}
               </p>
             )}
             {entreprisesAffichees.map((entreprise) => (
@@ -465,6 +464,16 @@ export default function Prospection({ userId, hunterActif, smtpActif, imapActif,
           })}
         </div>
       )}
+
+      <details className="reglages-bas" onToggle={(e) => e.currentTarget.open && setReglagesVus(true)}>
+        <summary>Mes CV et coût Claude</summary>
+        {reglagesVus && (
+          <>
+            <CvReference cvs={cvs} onChange={chargerCv} />
+            <CoutClaude />
+          </>
+        )}
+      </details>
     </div>
   );
 }
