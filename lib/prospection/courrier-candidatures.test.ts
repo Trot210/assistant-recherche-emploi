@@ -13,6 +13,12 @@ describe("estCandidatPossible", () => {
     expect(estCandidatPossible({ expediteur: "notification@smartrecruiters.com", sujet: "Retour" })).toBe(true);
   });
 
+  it("retient les accusés de réception envoyés par Digital Recruiters, même sans le mot « candidature » dans l'objet", () => {
+    expect(estCandidatPossible({ expediteur: "no-reply@message.digitalrecruiters.com", sujet: "Nous avons reçu ta demande !" })).toBe(true);
+    // Ses propositions d'offres (autre adresse) restent hors du tri des candidatures.
+    expect(estCandidatPossible({ expediteur: "no-reply@applicants-digitalrecruiters.com", sujet: "Nouvelles opportunités chez DATANUMIA" })).toBe(false);
+  });
+
   it("écarte les alertes d'offres, newsletters et mails sans rapport", () => {
     expect(estCandidatPossible({ expediteur: "jobs@alertes.example", sujet: "Alerte emploi : 12 nouvelles offres" })).toBe(false);
     expect(estCandidatPossible({ expediteur: "ami@gmail.com", sujet: "On se voit samedi ?" })).toBe(false);
