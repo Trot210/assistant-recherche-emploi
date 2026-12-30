@@ -6,6 +6,7 @@ import { analyserCourrier, rangerCourrierAnalyse } from "@/lib/prospection/servi
 import { dossierDisponible, rangerCourrierAutomatique } from "@/lib/mail/dossier";
 import { decomposerParis } from "@/lib/prospection/planification";
 import { executerEnvoisDus } from "@/lib/prospection/programmations";
+import { viderCorbeille } from "@/lib/corbeille/vidage";
 import { enregistrerPassage, erreurClaudeTransitoire, resumerErreurClaude, resumerErreurs, type EtatClaude } from "@/lib/prospection/sante";
 
 // Chaque envoi peut prendre quelques secondes (CV à lire, connexion au serveur de messagerie).
@@ -88,7 +89,17 @@ export async function POST(request: Request) {
       }
       await enregistrerPassage(supabase, userId, resumerErreurs(problemes), etatClaude);
     }
-    return NextResponse.json({ ...bilan, classement, courrier, rangement });
+    // Une fois par heure : les mails présents dans la corbeille depuis 7 jours sont supprimés
+    // définitivement (seulement si le réglage est actif). Jamais bloquant.
+    let corbeille: { supprimes: number; suivis: number } | null = null;
+    if (dossierDisponible() && Number(decomposerParis(new Date()).heure.split(":")[1]) === 37) {
+      try {
+        corbeille = await Promise.race([viderCorbeille(supabase, userId), new Promise<null>((resolve) => setTimeout(() => resolve(null), 30_000))]);
+      } catch (e) {
+        console.error("Vidage de la corbeille impossible:", e);
+      }
+    }
+    return NextResponse.json({ ...bilan, classement, courrier, rangement, corbeille });
   } catch (e) {
     console.error("Erreur du planificateur d'envois:", e);
     return NextResponse.json({ error: e instanceof Error ? e.message : "Erreur inconnue" }, { status: 500 });

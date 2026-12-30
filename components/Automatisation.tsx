@@ -6,6 +6,8 @@ interface Reglages {
   relances_auto: boolean;
   recap_actif: boolean;
   purge_dossiers: boolean;
+  vidage_corbeille: boolean;
+  vidage_disponible: boolean;
   // Faux tant que la migration 0026 n'est pas appliquée : le réglage ne peut pas être lu.
   purge_disponible: boolean;
 }
@@ -117,7 +119,7 @@ export default function Automatisation() {
     }
   }
 
-  async function changer(cle: "relances_auto" | "recap_actif" | "purge_dossiers", valeur: boolean) {
+  async function changer(cle: "relances_auto" | "recap_actif" | "purge_dossiers" | "vidage_corbeille", valeur: boolean) {
     setErreur(null);
     const avant = reglages;
     setReglages((r) => (r ? { ...r, [cle]: valeur } : r));
@@ -314,8 +316,8 @@ export default function Automatisation() {
       <div style={{ marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--line)" }}>
         <h3 style={{ marginBottom: 6 }}>Nettoyage des dossiers « Refus », « En attente réponse », « Alertes emploi », « Lettres d&apos;information » et « Mails temporaires »</h3>
         <p className="prospection-meta" style={{ marginBottom: 8 }}>
-          Un mail reçu il y a plus de 30 jours (2 jours pour « Mails temporaires » : mots de passe et codes) est mis à la corbeille de ta boîte mail, une fois par jour : tu peux l&apos;y récupérer, et ce site
-          n&apos;efface rien définitivement ni ne vide la corbeille (Gmail l&apos;efface lui-même après 30 jours de plus). Un mail aussi rangé dans
+          Un mail reçu il y a plus de 30 jours (2 jours pour « Mails temporaires » : mots de passe et codes) est mis à la corbeille de ta boîte mail, une fois par jour : tu peux l&apos;y récupérer (sa durée
+          dans la corbeille est réglée par la case ci-dessous). Un mail aussi rangé dans
           « Prospection » est seulement retiré du dossier et reste dans « Prospection ». Le délai part de la date de réception du mail. Les mails reçus avant
           le 3 novembre 2026 restent toujours dans « Refus » et « En attente réponse ».
         </p>
@@ -328,6 +330,16 @@ export default function Automatisation() {
           />{" "}
           Nettoyer ces dossiers automatiquement chaque matin
           {!reglages.purge_disponible && " (indisponible : migration 0026 à appliquer dans Supabase)"}
+        </label>
+        <label className="prospection-meta" style={{ display: "block", marginTop: 6 }}>
+          <input
+            type="checkbox"
+            checked={reglages.vidage_corbeille}
+            disabled={!reglages.vidage_disponible}
+            onChange={(e) => changer("vidage_corbeille", e.target.checked)}
+          />{" "}
+          Supprimer définitivement ce qui est dans la corbeille depuis 7 jours (sauf mails étoilés, « Entretiens » et « Prospection »)
+          {!reglages.vidage_disponible && " (indisponible : migration 0031 à appliquer dans Supabase)"}
         </label>
         <div className="prospection-actions" style={{ marginTop: 8 }}>
           <button className="action-btn" onClick={() => nettoyer(true)} disabled={nettoyageEnCours}>

@@ -622,6 +622,12 @@ export interface Database {
           },
         ];
       };
+      corbeille_suivi: {
+        Row: { user_id: string; mail_id: string; vu_le: string };
+        Insert: { user_id: string; mail_id: string; vu_le?: string };
+        Update: Partial<Database["public"]["Tables"]["corbeille_suivi"]["Insert"]>;
+        Relationships: [];
+      };
       reglages: {
         Row: {
           user_id: string;
@@ -629,6 +635,7 @@ export interface Database {
           relances_auto: boolean;
           recap_actif: boolean;
           purge_dossiers: boolean;
+          vidage_corbeille: boolean;
           dernier_traitement: string | null;
           envois_max_par_jour: number;
           envois_ecart_minutes: number;
@@ -642,6 +649,7 @@ export interface Database {
           relances_auto?: boolean;
           recap_actif?: boolean;
           purge_dossiers?: boolean;
+          vidage_corbeille?: boolean;
           dernier_traitement?: string | null;
           envois_max_par_jour?: number;
           envois_ecart_minutes?: number;

@@ -7,8 +7,8 @@ import { actionDeNettoyage, critereNettoyage, dateLimiteNettoyage, plancherNetto
 import { normaliserIdMessage } from "@/lib/prospection/reponses";
 
 // Nettoyage des dossiers « Refus », « En attente réponse », « Alertes emploi », « Lettres d'information » (30 jours) et « Mails temporaires » (2 jours)
-// sont mis à la CORBEILLE de Gmail (récupérables ; Gmail les efface lui-même définitivement après
-// 30 jours de plus). Ce code n'efface jamais rien définitivement et ne vide jamais la corbeille.
+// sont mis à la CORBEILLE de Gmail (récupérables). Ce code n'efface jamais rien définitivement ; le
+// vidage de la corbeille, réglable à part, est dans lib/corbeille.
 // Un mail aussi rangé dans « Prospection » est seulement retiré du dossier, pour rester dans
 // « Prospection ». Seuls ces cinq dossiers sont touchés : jamais la boîte de réception ni les envoyés.
 

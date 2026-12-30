@@ -37,6 +37,8 @@ export async function GET() {
     .maybeSingle();
   // Colonne ajoutée par la migration 0026 : lue à part, pour que l'écran marche avant qu'elle soit appliquée.
   const { data: nettoyage, error: nettoyageError } = await supabase.from("reglages").select("purge_dossiers").eq("user_id", user.id).maybeSingle();
+  // Migration 0031, lue à part pour la même raison.
+  const { data: vidage, error: vidageError } = await supabase.from("reglages").select("vidage_corbeille").eq("user_id", user.id).maybeSingle();
 
   return NextResponse.json({
     claude,
@@ -48,6 +50,8 @@ export async function GET() {
       // Désactivé tant que la migration n'est pas appliquée : rien n'est supprimé sans réglage lisible.
       purge_dossiers: nettoyageError ? false : (nettoyage?.purge_dossiers ?? true),
       purge_disponible: !nettoyageError,
+      vidage_corbeille: vidage?.vidage_corbeille === true,
+      vidage_disponible: !vidageError,
     },
   });
 }
@@ -75,7 +79,7 @@ export async function PUT(request: Request) {
     }
     patch.plafond_claude_usd = Math.round(plafond * 100) / 100;
   }
-  for (const cle of ["relances_auto", "recap_actif", "purge_dossiers"] as const) {
+  for (const cle of ["relances_auto", "recap_actif", "purge_dossiers", "vidage_corbeille"] as const) {
     if (corps?.[cle] === undefined) continue;
     if (typeof corps[cle] !== "boolean") return NextResponse.json({ error: `${cle} doit être vrai ou faux` }, { status: 400 });
     patch[cle] = corps[cle];
